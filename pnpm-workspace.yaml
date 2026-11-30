@@ -6,7 +6,7 @@ catalogs:
   default:
     '@floating-ui/vue': ^2.0.1
     '@microsoft/api-extractor': ^7.59.4
-    '@tsconfig/node24': ^24.0.5
+    '@tsconfig/node24': ^24.0.6
     '@types/node': ^24.19.2
     '@vingy/nimver': ^5.3.1
     '@vitejs/plugin-vue': ^6.0.10
