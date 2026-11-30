@@ -11,7 +11,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vingy/vuebugger": "workspace:^",
     "@vingy/vueltip": "workspace:^",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "vue": "catalog:"
   },
   "devDependencies": {
