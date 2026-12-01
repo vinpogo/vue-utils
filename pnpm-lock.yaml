@@ -337,7 +337,7 @@ importers:
   packages/vuebugger:
     dependencies:
       vue:
-        specifier: 'catalog:'
+        specifier: ^3.5.0
         version: 3.5.46(typescript@6.0.3)
     devDependencies:
       '@vitejs/plugin-vue':
@@ -359,7 +359,7 @@ importers:
   packages/vueltip:
     dependencies:
       vue:
-        specifier: 'catalog:'
+        specifier: ^3.5.0
         version: 3.5.46(typescript@6.0.3)
     devDependencies:
       '@floating-ui/vue':

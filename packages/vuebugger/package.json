@@ -50,7 +50,7 @@
   },
   "peerDependencies": {
     "vite": ">=5.1.0",
-    "vue": "catalog:"
+    "vue": "^3.5.0"
   },
   "peerDependenciesMeta": {
     "vite": {
