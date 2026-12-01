@@ -30,7 +30,8 @@ pnpm demo
 # Lint and format code
 just oxlint
 just oxlint --fix
-just oxfmt          # check only; `pnpm oxfmt` writes the fixes
+just oxfmt          # check only
+just oxfmt-fix      # write the fixes
 ```
 
 I usually run `pnpm demo` in parallel to `just dev`.

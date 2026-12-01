@@ -22,3 +22,6 @@ oxlint *args:
 
 oxfmt:
     pnpm oxfmt --check
+
+oxfmt-fix:
+    pnpm oxfmt
