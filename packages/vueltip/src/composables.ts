@@ -114,14 +114,7 @@ export const useVueltip = ({
         if (!initialParent) return
 
         const dialogEl = reference.closest('dialog')
-        const isModal =
-          !!dialogEl &&
-          globalThis.getComputedStyle(
-            dialogEl,
-            '::backdrop',
-          ).display !== 'none'
-
-        if (isModal) {
+        if (dialogEl?.matches(':modal')) {
           dialogEl.appendChild(el)
         } else if (el.parentElement !== initialParent) {
           initialParent.appendChild(el)
