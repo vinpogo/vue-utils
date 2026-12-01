@@ -16,13 +16,17 @@ jobs:
   publish:
     name: Publish ${{ github.ref_name }}
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Every step runs inside the flake's dev shell (node, pnpm, just).
+        shell: nix develop --command bash -e {0}
     permissions:
       contents: write # Creating the GitHub release.
       id-token: write # npm trusted publishing.
     steps:
       - uses: actions/checkout@v4
 
-      - uses: jdx/mise-action@v2
+      - uses: cachix/install-nix-action@v31
 
       - run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
@@ -33,7 +37,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
-      - run: mise run install --frozen-lockfile
+      - run: just install --frozen-lockfile
 
       - name: Read the tag
         # `@vingy/vueltip-v2.4.0-rc.1` is version `2.4.0-rc.1` of

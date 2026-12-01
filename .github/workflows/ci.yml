@@ -4,13 +4,17 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Every step runs inside the flake's dev shell (node, pnpm, just).
+        shell: nix develop --command bash -e {0}
     strategy:
       matrix:
         task: [oxlint, oxfmt, build, test]
     steps:
       - uses: actions/checkout@v4
 
-      - uses: jdx/mise-action@v2
+      - uses: cachix/install-nix-action@v31
 
       - run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
@@ -21,7 +25,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
-      - run: mise run install --frozen-lockfile
+      - run: just install --frozen-lockfile
 
       - name: Cache Playwright Browsers
         id: playwright-cache
@@ -37,4 +41,4 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 0
 
-      - run: mise run ${{ matrix.task }}
+      - run: just ${{ matrix.task }}
