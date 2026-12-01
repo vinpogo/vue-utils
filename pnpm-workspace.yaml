@@ -26,3 +26,8 @@ catalogs:
     vue-tsc: ^3.3.14
 
 linkWorkspacePackages: true
+
+# esbuild ships its binary as an optional dependency; its postinstall only
+# double-checks it, so it does not need to run.
+allowBuilds:
+  esbuild: false

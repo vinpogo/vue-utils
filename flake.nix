@@ -17,13 +17,16 @@
     {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          # pnpm reads `packageManager` in package.json and switches to that
-          # exact version itself. nimver comes from npm (devDependencies).
+          # corepack's pnpm shim runs the exact version pinned in
+          # `packageManager` (package.json). nimver comes from npm
+          # (devDependencies).
           packages = with pkgs; [
             nodejs_26
-            pnpm_10
+            corepack
             just
           ];
+          # Download the pinned pnpm without asking.
+          env.COREPACK_ENABLE_DOWNLOAD_PROMPT = "0";
         };
       });
     };
