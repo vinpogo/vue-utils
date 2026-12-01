@@ -344,12 +344,13 @@ describe('useVueltip arrow middleware', () => {
 })
 
 describe('useVueltip dialog reparenting', () => {
-  const setupDialog = () => {
+  const setupDialog = ({ modal = true } = {}) => {
     const dialog = document.createElement('dialog')
     const inDialog = document.createElement('div')
     dialog.appendChild(inDialog)
     document.body.appendChild(dialog)
-    dialog.showModal()
+    if (modal) dialog.showModal()
+    else dialog.show()
     return { dialog, inDialog }
   }
 
@@ -484,6 +485,21 @@ describe('useVueltip dialog reparenting', () => {
     expect(harness.tooltip().parentElement).toBe(
       harness.container,
     )
+
+    teardownDialog(dialog)
+    teardown(harness)
+  })
+  it('leaves the tooltip in place for a non-modal dialog', async () => {
+    setOptions({ handleDialogModals: true })
+    const harness = mountHarness({ offset: 8 })
+    const { dialog, inDialog } = setupDialog({
+      modal: false,
+    })
+
+    const tip = harness.tooltip()
+    await show(inDialog, 'top')
+    await nextTick()
+    expect(tip.parentElement).toBe(harness.container)
 
     teardownDialog(dialog)
     teardown(harness)
