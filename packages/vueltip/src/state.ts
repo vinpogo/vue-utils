@@ -34,7 +34,10 @@ export const setContent = (key: string, value: Content) =>
   contentMap.value.set(key, value)
 export const deleteContent = (key: string) =>
   contentMap.value.delete(key)
-export const generateKey = () => crypto.randomUUID()
+// A counter instead of crypto.randomUUID(): that is only available in secure
+// contexts (https or localhost), and keys only need to be unique per page.
+let keyCounter = 0
+export const generateKey = () => `vueltip-${++keyCounter}`
 
 export const tooltipKey = ref<Maybe<string>>()
 export const tooltipContent = ref<Maybe<Content>>()
