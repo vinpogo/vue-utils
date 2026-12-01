@@ -55,6 +55,12 @@ export const useFoo = (initial: number) => {
 | -------- | --------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `enable` | `MaybeRefOrGetter<boolean>` | `undefined` | Only register state when truthy. When reactive, the entry is added and removed from devtools automatically as the value changes. |
 
+### Lifetime of an entry
+
+Inside a component's `setup()` or any other effect scope (for example a Pinia store), an entry is removed when that scope is disposed.
+
+Outside any scope (module level, event handlers), there is nothing to tie the entry to. Vuebugger then keeps **one entry per `groupId`**: calling `debug()` again with the same `groupId` replaces the previous entry. Use distinct `groupId`s for unrelated module-level state.
+
 See the demo app in [demo/](../../demo/).
 
 ## Agent access
