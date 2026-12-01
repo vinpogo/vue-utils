@@ -10,9 +10,23 @@
     "jsdoc",
     "vitest"
   ],
-  "categories": {},
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
   "rules": {
-    "import/no-cycle": "error"
+    "import/no-cycle": "error",
+    // Vue internals (`__name`, `_context`) and build-time defines use them.
+    "no-underscore-dangle": "off",
+    // The default export and the named `Vuebugger` export are the same plugin.
+    "import/no-named-as-default": "off",
+    // Tests await in sequence on purpose to step through time.
+    "no-await-in-loop": "off",
+    // `.then()` is used for fire-and-forget side effects.
+    "promise/always-return": "off",
+    // Flags building fresh objects with optional keys, not just mutation.
+    "oxc/no-map-spread": "off"
   },
   "settings": {
     "jsdoc": {
