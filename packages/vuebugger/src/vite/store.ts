@@ -61,24 +61,38 @@ export const createStore = <Client extends object>() => {
   const query = (
     predicate?: (entry: SerializedEntry) => boolean,
   ): QueryResult => ({
-    tabs: tabs
-      .values()
-      .map(({ url, entries }) => {
-        const groups: GroupedEntries = {}
-        for (const entry of entries.values()) {
-          if (predicate && !predicate(entry)) continue
-          const { uid, groupId, ...rest } = entry
-          groups[groupId] ??= {}
-          groups[groupId][uid] = rest
+    // Array.from: iterator helpers need Node 22+
+    tabs: Array.from(tabs.values(), ({ url, entries }) => {
+      // Maps, not objects: ids come from the browser and
+      // could be `__proto__`
+      const groups = new Map<
+        string,
+        Map<string, GroupedEntries[string][string]>
+      >()
+      for (const entry of entries.values()) {
+        if (predicate && !predicate(entry)) continue
+        const { uid, groupId, ...rest } = entry
+        let group = groups.get(groupId)
+        if (!group) {
+          group = new Map()
+          groups.set(groupId, group)
         }
-        return { url, groups }
-      })
+        group.set(uid, rest)
+      }
+      return { url, groups }
+    })
       // when narrowing, tabs without matches are noise
-      .filter(
-        ({ groups }) =>
-          !predicate || Object.keys(groups).length > 0,
-      )
-      .toArray(),
+      .filter(({ groups }) => !predicate || groups.size > 0)
+      // fromEntries defines own properties, so `__proto__` stays a key
+      .map(({ url, groups }) => ({
+        url,
+        groups: Object.fromEntries(
+          Array.from(groups, ([groupId, group]) => [
+            groupId,
+            Object.fromEntries(group),
+          ]),
+        ),
+      })),
   })
 
   /** Same matching rule as the devtools inspector tree filter. */

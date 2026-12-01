@@ -120,3 +120,36 @@ test('snapshots replace a tab and dropping removes it', () => {
   store.dropClient(tabA)
   expect(store.filter().tabs).toHaveLength(1)
 })
+
+test('keeps `__proto__` ids as plain keys', () => {
+  const store = createStore<object>()
+  store.applySnapshot(
+    {},
+    {
+      url: 'http://localhost/',
+      entries: [
+        {
+          uid: '__proto__',
+          groupId: '__proto__',
+          componentName: 'Evil',
+          state: {},
+        },
+      ],
+    },
+  )
+  const { groups } = store.filter().tabs[0]!
+  expect(Object.keys(groups)).toEqual(['__proto__'])
+  expect(Object.keys(groups['__proto__']!)).toEqual([
+    '__proto__',
+  ])
+  expect(
+    JSON.parse(JSON.stringify(store.filter())),
+  ).toEqual(
+    JSON.parse(
+      '{"tabs":[{"url":"http://localhost/","groups":{"__proto__":{"__proto__":{"componentName":"Evil","state":{}}}}}]}',
+    ),
+  )
+  expect(
+    ({} as Record<string, unknown>).componentName,
+  ).toBe(undefined)
+})
