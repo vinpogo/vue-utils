@@ -11,7 +11,7 @@ A headless tooltip component for Vue.js.
 
 ## Quick Start
 
-To install Vueltip, use npm or yarn:
+Install Vueltip with your package manager:
 
 ```bash
 pnpm add @vingy/vueltip
@@ -34,9 +34,9 @@ createApp(App)
 
 ### 1. Create a Tooltip Component
 
-First, create a tooltip component using the \`useTooltip\` composable:
+First, create a tooltip component using the `useVueltip` composable:
 
-```ts
+```vue
 <!-- Tooltip.vue -->
 <template>
   <div
@@ -44,8 +44,9 @@ First, create a tooltip component using the \`useTooltip\` composable:
     v-show="show"
     :style="tooltipStyles"
     class="tooltip"
+    role="tooltip"
   >
-    {{ content }}
+    {{ content?.text }}
     <div
       ref="arrowElement"
       :style="arrowStyles"
@@ -55,8 +56,8 @@ First, create a tooltip component using the \`useTooltip\` composable:
 </template>
 
 <script setup>
-import { useTemplateRef } from 'vue'
 import { useVueltip } from '@vingy/vueltip'
+import { useTemplateRef } from 'vue'
 
 const tooltipElement = useTemplateRef('tooltipElement')
 const arrowElement = useTemplateRef('arrowElement')
@@ -205,17 +206,17 @@ Define your own theme by setting CSS variables:
 
 ### Plugin Options
 
-| Option                     | Type                             | Default                    | Description                                                         |
-| -------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------- |
-| `component`                | `Component`                      | Required                   | The Vue component to render as the tooltip                          |
-| `showDelay`                | `number`                         | `0`                        | Delay in ms before the tooltip appears                              |
-| `hideDelay`                | `number`                         | `200`                      | Delay in ms before the tooltip disappears                           |
-| `defaultPlacement`         | `Placement`                      | `'top'`                    | Default placement: `'top'`, `'bottom'`, `'left'`, `'right'`, etc.   |
-| `defaultTruncateDetection` | `'x' \| 'y' \| 'both' \| 'none'` | `'both'`                   | Axis to check for text truncation                                   |
-| `handleDialogModals`       | `boolean`                        | `false`                    | Move the tooltip inside modal `<dialog>` elements and open popovers |
-| `placementAttribute`       | `string`                         | `'data-vueltip-placement'` | HTML attribute name for per-element placement overrides             |
-| `keyAttribute`             | `string`                         | `'data-vueltip-key'`       | HTML attribute name used to identify tooltip targets                |
-| `truncateAttribute`        | `string`                         | `'data-vueltip-truncate'`  | HTML attribute name for per-element truncation detection overrides  |
+| Option                     | Type                             | Default                    | Description                                                                               |
+| -------------------------- | -------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
+| `component`                | `Component`                      | —                          | The tooltip component to render. Omit it to mount your own tooltip that uses `useVueltip` |
+| `showDelay`                | `number`                         | `0`                        | Delay in ms before the tooltip appears                                                    |
+| `hideDelay`                | `number`                         | `200`                      | Delay in ms before the tooltip disappears                                                 |
+| `defaultPlacement`         | `Placement`                      | `'top'`                    | Default placement: `'top'`, `'bottom'`, `'left'`, `'right'`, etc.                         |
+| `defaultTruncateDetection` | `'x' \| 'y' \| 'both' \| 'none'` | `'both'`                   | Axis to check for text truncation                                                         |
+| `handleDialogModals`       | `boolean`                        | `false`                    | Move the tooltip inside modal `<dialog>` elements and open popovers                       |
+| `placementAttribute`       | `string`                         | `'data-vueltip-placement'` | HTML attribute name for per-element placement overrides                                   |
+| `keyAttribute`             | `string`                         | `'data-vueltip-key'`       | HTML attribute name used to identify tooltip targets                                      |
+| `truncateAttribute`        | `string`                         | `'data-vueltip-truncate'`  | HTML attribute name for per-element truncation detection overrides                        |
 
 ### useVueltip Options
 
@@ -225,7 +226,7 @@ Define your own theme by setting CSS variables:
 | `arrowElement`    | `Ref<HTMLElement \| null>` | —        | Reference to the arrow element for positioning       |
 | `offset`          | `number`                   | `0`      | Distance between the tooltip and the target element  |
 | `padding`         | `number`                   | `0`      | Minimum space between the tooltip and viewport edges |
-| `arrowSize`       | `number`                   | `0`      | Size of the arrow element                            |
+| `arrowSize`       | `number`                   | `10`     | Size of the arrow element                            |
 | `floatingOptions` | `UseFloatingOptions`       | `{}`     | Advanced options passed to Floating UI               |
 
 ### Directive Options
