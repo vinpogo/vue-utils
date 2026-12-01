@@ -1,5 +1,6 @@
 {
   "name": "@vingy/vue-utilities",
+  "private": true,
   "description": "Monorepo for all my vue utilities.",
   "license": "MIT",
   "author": "vingy",
