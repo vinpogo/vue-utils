@@ -20,7 +20,7 @@ The toolchain (node, just, and pnpm via corepack) comes from the Nix flake: `nix
 
 All tasks run via just: `just <task>`
 
-`install` `build` `dev` `test` `oxlint` `oxfmt` `bump`
+`install` `build` `dev` `test` `oxlint` `oxfmt` (check) `oxfmt-fix` (write) `bump`
 
 ## Skills
 
