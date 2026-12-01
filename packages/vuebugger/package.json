@@ -42,9 +42,7 @@
     "dev": "vite build --watch"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "catalog:",
     "@vue/devtools-api": "catalog:",
-    "@vue/language-core": "catalog:",
     "unplugin-dts": "catalog:",
     "vite": "catalog:"
   },

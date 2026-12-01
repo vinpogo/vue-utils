@@ -14,8 +14,6 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@vitejs/plugin-vue": "catalog:",
-    "@vue/language-core": "catalog:",
     "unplugin-dts": "catalog:",
     "vite": "catalog:"
   }
