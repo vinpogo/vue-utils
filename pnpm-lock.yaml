@@ -22,8 +22,8 @@ catalogs:
       specifier: ^5.3.1
       version: 5.3.1
     '@vitejs/plugin-vue':
-      specifier: ^6.0.10
-      version: 6.0.10
+      specifier: ^6.0.11
+      version: 6.0.11
     '@vitest/browser-playwright':
       specifier: 5.0.5
       version: 5.0.5
@@ -82,7 +82,7 @@ importers:
         version: 5.3.1
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.4(@types/node@24.19.4)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
+        version: 6.0.11(vite@8.3.4(@types/node@24.19.4)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.0.5(playwright@1.64.1)(vite@8.3.4(@types/node@24.19.4)(esbuild@0.27.3)(jiti@2.7.0))(vitest@5.0.5)
@@ -128,7 +128,7 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
+        version: 6.0.11(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
       '@vue/tsconfig':
         specifier: 'catalog:'
         version: 0.9.1(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3))
@@ -146,7 +146,7 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
+        version: 6.0.11(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
       '@vue/language-core':
         specifier: 'catalog:'
         version: 3.3.14
@@ -165,7 +165,7 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
+        version: 6.0.11(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
       '@vue/devtools-api':
         specifier: 'catalog:'
         version: 8.2.1
@@ -196,7 +196,7 @@ importers:
         version: link:../shared
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.0.10(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
+        version: 6.0.11(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
       '@vue/language-core':
         specifier: 'catalog:'
         version: 3.3.14
@@ -1239,12 +1239,12 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@vitejs/plugin-vue@6.0.10':
-    resolution: {integrity: sha512-b80aUQh3n+qEzzZm5oQp3rT2QImeCx58K6eFl/RkJ3d65KW0kTuv5lNsLRVAjbW9YRUpo/wzmvzMgV34bTAItA==}
+  '@vitejs/plugin-vue@6.0.11':
+    resolution: {integrity: sha512-m48lskIUJGlB6qUiYhDMI8nd2ngeidz2U4nKTjqI13cFMu5rH8JeEILPkDtK9Fk/TjBA2pkj8AlbenqDaKu+ww==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-      vue: ^3.2.25 || ^3.6.0-rc.10
+      vue: ^3.2.25 || ^3.6.0-rc.15
 
   '@vitest/browser-playwright@5.0.5':
     resolution: {integrity: sha512-lcdThFUUcMV9mGGV1SUiZXPxfjgW4CssA7o3STxzh8WK0tT2r526kc12tZIBRZfoLMwkhxjLmMXkWXONzdsDQw==}
@@ -3106,13 +3106,13 @@ snapshots:
 
   '@vingy/nimver@5.3.1': {}
 
-  '@vitejs/plugin-vue@6.0.10(vite@8.3.4(@types/node@24.19.4)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))':
+  '@vitejs/plugin-vue@6.0.11(vite@8.3.4(@types/node@24.19.4)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
       vite: 8.3.4(@types/node@24.19.4)(esbuild@0.27.3)(jiti@2.7.0)
       vue: 3.5.46(typescript@6.0.3)
 
-  '@vitejs/plugin-vue@6.0.10(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))':
+  '@vitejs/plugin-vue@6.0.11(vite@8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
       vite: 8.3.4(@types/node@25.2.3)(esbuild@0.27.3)(jiti@2.7.0)
