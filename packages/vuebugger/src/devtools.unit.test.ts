@@ -7,6 +7,7 @@ import {
   handleGetInspectorState,
   handleGetInspectorTree,
   handleInspectComponent,
+  toTimelineEvent,
 } from './devtools'
 import { byGroupId, byUid, upsert } from './registry'
 import {
@@ -346,4 +347,26 @@ test('editInspectorState for non-existent entry', () => {
   handleEditInspectorState(payload)
 
   expect(setMock).not.toHaveBeenCalled()
+})
+
+test('toTimelineEvent leaves out the component instance', () => {
+  const debugState = { count: ref(1) }
+  const event = toTimelineEvent({
+    uid: 'Comp/useFoo-1',
+    groupId: 'useFoo',
+    componentName: 'Comp',
+    componentInstance: {} as any,
+    debugState,
+  })
+
+  expect(event).toEqual({
+    data: {
+      uid: 'Comp/useFoo-1',
+      groupId: 'useFoo',
+      componentName: 'Comp',
+      state: debugState,
+    },
+    title: 'Comp/useFoo-1 state change',
+    groupId: 'Comp/useFoo-1',
+  })
 })

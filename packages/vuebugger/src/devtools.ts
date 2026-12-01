@@ -117,6 +117,19 @@ export const handleEditInspectorState: DevtoolsApiHandler<
   }
 }
 
+// Leaves out componentInstance: devtools would serialize the whole instance
+// on every state change.
+export const toTimelineEvent = ({
+  uid,
+  groupId,
+  componentName,
+  debugState,
+}: VuebuggerEntry) => ({
+  data: { uid, groupId, componentName, state: debugState },
+  title: `${uid} state change`,
+  groupId: uid,
+})
+
 export function setupComposableDevtools<T>(app: App<T>) {
   console.log('🐞 Vuebugger ready to use')
   setupDevToolsPlugin(
@@ -148,9 +161,7 @@ export function setupComposableDevtools<T>(app: App<T>) {
           layerId: TIMELINE_ID,
           event: {
             time: api.now(),
-            data: entry,
-            title: `${entry.uid} state change`,
-            groupId: entry.uid,
+            ...toTimelineEvent(entry),
           },
         })
       })
