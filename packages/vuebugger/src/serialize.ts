@@ -88,7 +88,8 @@ const walk = (
   ctx.seen.add(raw)
   try {
     if (raw instanceof Map) {
-      const result: Record<string, unknown> = {}
+      const result: Record<string, unknown> =
+        Object.create(null)
       for (const [key, entry] of raw) {
         const k =
           typeof key === 'string'
@@ -105,7 +106,8 @@ const walk = (
     if (Array.isArray(raw))
       return raw.map((entry) => walk(entry, depth + 1, ctx))
 
-    const result: Record<string, unknown> = {}
+    const result: Record<string, unknown> =
+      Object.create(null)
     for (const key of Object.keys(raw)) {
       try {
         result[key] = walk(
