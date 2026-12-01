@@ -51,7 +51,7 @@ function isInputElement(
 
 function isTextAreaElement(
   el: HTMLElement,
-): el is HTMLInputElement {
+): el is HTMLTextAreaElement {
   return el instanceof HTMLTextAreaElement
 }
 
