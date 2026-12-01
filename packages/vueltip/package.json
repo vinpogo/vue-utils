@@ -35,6 +35,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "dev": "vite build --watch"
   },
   "devDependencies": {

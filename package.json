@@ -18,7 +18,7 @@
     "build": "pnpm -r --sort build",
     "dev": "pnpm -r --parallel --stream dev",
     "demo": "pnpm --filter demo run dev",
-    "typecheck": "tsc --noEmit && pnpm --filter demo run typecheck",
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "bump": "nimver bump"
   },
   "devDependencies": {
