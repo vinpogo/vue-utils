@@ -505,3 +505,57 @@ describe('useVueltip dialog reparenting', () => {
     teardown(harness)
   })
 })
+
+describe('useVueltip popover reparenting', () => {
+  const setupPopover = () => {
+    const popover = document.createElement('div')
+    popover.popover = 'manual'
+    const inPopover = document.createElement('div')
+    popover.appendChild(inPopover)
+    document.body.appendChild(popover)
+    popover.showPopover()
+    return { popover, inPopover }
+  }
+
+  const teardownPopover = (popover: HTMLElement) => {
+    popover.hidePopover()
+    popover.remove()
+  }
+
+  it('moves the tooltip into an open popover and restores it afterwards', async () => {
+    setOptions({ handleDialogModals: true })
+    const harness = mountHarness({ offset: 8 })
+    const { popover, inPopover } = setupPopover()
+    const outside = createReference({
+      top: '300px',
+      left: '200px',
+    })
+
+    const tip = harness.tooltip()
+    await show(inPopover, 'top')
+    await nextTick()
+    expect(tip.parentElement).toBe(popover)
+
+    await show(outside, 'top')
+    await nextTick()
+    expect(tip.parentElement).toBe(harness.container)
+
+    teardownPopover(popover)
+    teardown(harness, outside)
+  })
+
+  it('leaves the tooltip in place for a closed popover', async () => {
+    setOptions({ handleDialogModals: true })
+    const harness = mountHarness({ offset: 8 })
+    const { popover, inPopover } = setupPopover()
+    popover.hidePopover()
+
+    const tip = harness.tooltip()
+    await show(inPopover, 'top')
+    await nextTick()
+    expect(tip.parentElement).toBe(harness.container)
+
+    popover.remove()
+    teardown(harness)
+  })
+})

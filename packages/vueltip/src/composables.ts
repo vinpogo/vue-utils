@@ -113,9 +113,13 @@ export const useVueltip = ({
         initialParent ??= el.parentElement
         if (!initialParent) return
 
-        const dialogEl = reference.closest('dialog')
-        if (dialogEl?.matches(':modal')) {
-          dialogEl.appendChild(el)
+        // Modal dialogs and open popovers render in the top layer, above
+        // anything outside them, so the tooltip has to live inside them.
+        const topLayerHost = reference.closest(
+          'dialog:modal, [popover]:popover-open',
+        )
+        if (topLayerHost) {
+          topLayerHost.appendChild(el)
         } else if (el.parentElement !== initialParent) {
           initialParent.appendChild(el)
         }
