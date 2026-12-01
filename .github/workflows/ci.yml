@@ -2,6 +2,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # publish.yml runs the same checks before publishing.
+  workflow_call:
 
 jobs:
   ci:
