@@ -5,10 +5,10 @@ import type {
 
 import { expect, test, vi } from 'vitest'
 
-import { createEndpoint } from './endpoint'
+import { createEndpoint, isLoopback } from './endpoint'
 import { createStore } from './store'
 
-const setup = () => {
+const setup = ({ allowRemote = false } = {}) => {
   const store = createStore<object>()
   store.applySnapshot(
     {},
@@ -27,9 +27,17 @@ const setup = () => {
   const refresh = vi.fn<() => Promise<void>>(() =>
     Promise.resolve(),
   )
-  const endpoint = createEndpoint({ store, refresh })
+  const endpoint = createEndpoint({
+    store,
+    refresh,
+    allowRemote,
+  })
 
-  const request = async (url: string, method = 'GET') => {
+  const request = async (
+    url: string,
+    method = 'GET',
+    remoteAddress = '127.0.0.1',
+  ) => {
     const res = {
       statusCode: 0,
       headers: {} as Record<string, string>,
@@ -43,7 +51,11 @@ const setup = () => {
     }
     const next = vi.fn<(err?: unknown) => void>()
     await endpoint(
-      { url, method } as IncomingMessage,
+      {
+        url,
+        method,
+        socket: { remoteAddress },
+      } as unknown as IncomingMessage,
       res as unknown as ServerResponse,
       next,
     )
@@ -108,4 +120,31 @@ test('passes non-GET requests on', async () => {
   const res = await request('/', 'POST')
   expect(res.next).toHaveBeenCalledOnce()
   expect(refresh).not.toHaveBeenCalled()
+})
+
+test.each([
+  ['127.0.0.1', true],
+  ['127.0.1.1', true],
+  ['::1', true],
+  ['::ffff:127.0.0.1', true],
+  ['192.168.1.20', false],
+  ['::ffff:192.168.1.20', false],
+  ['fe80::1', false],
+  [undefined, false],
+])('isLoopback(%s) is %s', (address, expected) => {
+  expect(isLoopback(address)).toBe(expected)
+})
+
+test('rejects remote callers without refreshing', async () => {
+  const { request, refresh } = setup()
+  const res = await request('/', 'GET', '192.168.1.20')
+  expect(res.status).toBe(403)
+  expect(res.json.error).toMatch(/allowRemote/)
+  expect(refresh).not.toHaveBeenCalled()
+})
+
+test('serves remote callers with allowRemote', async () => {
+  const { request } = setup({ allowRemote: true })
+  const res = await request('/', 'GET', '192.168.1.20')
+  expect(res.status).toBe(200)
 })

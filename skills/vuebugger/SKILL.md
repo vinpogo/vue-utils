@@ -79,5 +79,6 @@ An unknown id returns `404` with an `error` message.
 ## Troubleshooting
 
 - `{"tabs": []}`: no browser tab is connected. Ask the user to open or reload the app.
+- `403`: the request didn't come from the dev server's machine. Query via `localhost`/`127.0.0.1` on that machine, or the project must opt in with `vuebuggerAgent({ allowRemote: true })`.
 - 404 on the endpoint itself: the plugin isn't in `vite.config.*`, the server needs a restart, or the path was customised.
 - A group is missing: the composable hasn't run yet (component not mounted), or `debug()` was called with `enable: false`.
