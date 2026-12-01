@@ -7,6 +7,7 @@ A headless tooltip component for Vue.js.
 - **Dynamic Visibility**: The tooltip does not display when the tooltip text is identical to the element's content, unless the content is truncated.
 - **Single Tooltip Instance**: A single tooltip is used, which is repositioned within the window as needed.
 - **Headless Design**: Fully customizable; bring your own component(s) for rendering.
+- **Accessible**: While shown, the trigger element is linked to the tooltip via `aria-describedby`. Give your tooltip element `role="tooltip"`.
 
 ## Quick Start
 
