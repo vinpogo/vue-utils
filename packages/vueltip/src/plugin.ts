@@ -1,4 +1,9 @@
-import { App, Component, createVNode, render } from 'vue'
+import {
+  type App,
+  type Component,
+  createVNode,
+  render,
+} from 'vue'
 
 import { onKeydown } from './keyboardListeners'
 import { setOptions } from './options'

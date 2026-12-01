@@ -1,5 +1,5 @@
 import { getOption } from './options'
-import { Modifier } from './types'
+import type { Modifier } from './types'
 
 export function isTruncated(el: HTMLElement) {
   const direction = getTruncationDirection(el)

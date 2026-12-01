@@ -1,5 +1,5 @@
-import { Placement } from '@floating-ui/vue'
-import { DirectiveBinding } from 'vue'
+import type { Placement } from '@floating-ui/vue'
+import type { DirectiveBinding } from 'vue'
 
 import { onMouseout, onMouseover } from './listeners'
 import { getOption } from './options'
@@ -14,7 +14,7 @@ import type {
   Modifier,
   TooltipDirective,
   Value,
-} from './types.ts'
+} from './types'
 import { ensureKey } from './utils'
 
 const toContent = (value: Value): Content => {
