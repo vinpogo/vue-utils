@@ -7,6 +7,7 @@ import {
 } from 'vue'
 
 import { vueltipPlugin } from './plugin'
+import { hoveredElement } from './state'
 
 const CONTAINER_ID = '__vueltip_root__'
 
@@ -64,6 +65,38 @@ describe('vueltipPlugin', () => {
     expect(document.getElementById(CONTAINER_ID)).toBeNull()
 
     app.unmount()
+    teardown(root)
+  })
+  it('dismisses with Escape when no component is passed', () => {
+    const { app, root } = setup({})
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    hoveredElement.value = el
+
+    globalThis.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape' }),
+    )
+    expect(hoveredElement.value).toBeUndefined()
+
+    app.unmount()
+    el.remove()
+    teardown(root)
+  })
+
+  it('removes the Escape listener on app unmount', () => {
+    const { app, root } = setup({})
+    app.unmount()
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    hoveredElement.value = el
+
+    globalThis.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape' }),
+    )
+    expect(hoveredElement.value).toBe(el)
+
+    hoveredElement.value = undefined
+    el.remove()
     teardown(root)
   })
 })

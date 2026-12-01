@@ -27,20 +27,22 @@ export const vueltipPlugin = {
   ) => {
     const { component, ...rest } = options
     setOptions(rest)
-    if (!component) return
 
     if (typeof window === 'undefined') return
 
+    // Escape dismissal also applies to tooltips users mount themselves.
     if (listenerCount === 0) {
       window.addEventListener('keydown', onKeydown)
     }
     listenerCount++
 
-    const container = getContainer()
-
-    const vnode = createVNode(component)
-    vnode.appContext = app._context
-    render(vnode, container)
+    let container: HTMLElement | undefined
+    if (component) {
+      container = getContainer()
+      const vnode = createVNode(component)
+      vnode.appContext = app._context
+      render(vnode, container)
+    }
 
     const { unmount } = app
     app.unmount = () => {
@@ -49,8 +51,10 @@ export const vueltipPlugin = {
         window.removeEventListener('keydown', onKeydown)
         listenerCount = 0
       }
-      render(null, container)
-      container.remove()
+      if (container) {
+        render(null, container)
+        container.remove()
+      }
       unmount.call(app)
     }
   },
