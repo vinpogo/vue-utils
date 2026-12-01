@@ -16,7 +16,7 @@ import {
   hoveredElement,
   tooltipContent,
 } from './state'
-import type { UseTooltipOptions } from './types.ts'
+import type { UseTooltipOptions } from './types'
 
 let tooltipIdCounter = 0
 

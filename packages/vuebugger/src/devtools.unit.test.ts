@@ -10,7 +10,7 @@ import {
   toTimelineEvent,
 } from './devtools'
 import { byGroupId, byUid, upsert } from './registry'
-import {
+import type {
   DevtoolsApi,
   DevtoolsApiHandlerPayload,
 } from './types'

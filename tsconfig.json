@@ -8,6 +8,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "strict": true,
+    "verbatimModuleSyntax": true,
     "types": ["node"],
     "declaration": true,
     "emitDeclarationOnly": true,
