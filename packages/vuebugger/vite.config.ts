@@ -1,17 +1,16 @@
 import { resolve } from 'node:path'
 
-import vue from '@vitejs/plugin-vue'
 import dts from 'unplugin-dts/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
   define: {
+    // Keep the expression in the output instead of baking in this build's
+    // value, so the consumer's bundler decides whether vuebugger is active.
     'import.meta.env.DEV': 'import.meta.env.DEV',
   },
   plugins: [
-    vue(),
     dts({
-      processor: 'vue',
       tsconfigPath: './tsconfig.json',
       entryRoot: 'src',
       include: ['src'],
