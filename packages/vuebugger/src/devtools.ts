@@ -136,14 +136,14 @@ export function setupComposableDevtools<T>(app: App<T>) {
     {
       id: 'composables-debugger',
       label: 'Composables',
-      logo: 'https://raw.githubusercontent.com/vinpogo/vuebugger/main/logo.png',
+      logo: 'https://raw.githubusercontent.com/vinpogo/vue-utils/main/logo.png',
       app,
     },
     (api) => {
       api.addInspector({
         id: INSPECTOR_ID,
         label: 'Vuebugger',
-        icon: 'https://raw.githubusercontent.com/vinpogo/vuebugger/main/logo.png',
+        icon: 'https://raw.githubusercontent.com/vinpogo/vue-utils/main/logo.png',
         treeFilterPlaceholder:
           'Search by composable or component name...',
       })
