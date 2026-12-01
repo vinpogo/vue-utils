@@ -20,12 +20,18 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: resolve(import.meta.dirname, 'src/index.ts'),
+      entry: {
+        index: resolve(import.meta.dirname, 'src/index.ts'),
+        vite: resolve(
+          import.meta.dirname,
+          'src/vite/index.ts',
+        ),
+      },
       formats: ['es'],
-      fileName: 'index',
+      fileName: (_, name) => `${name}.js`,
     },
     rolldownOptions: {
-      external: ['vue'],
+      external: ['vue', 'vite', /^node:/],
     },
   },
 })

@@ -10,7 +10,7 @@ export const byGroupId = new Map<
   Set<VuebuggerEntry['uid']>
 >()
 
-const callbacks: ((entry: VuebuggerEntry) => void)[] = []
+const callbacks = new Set<(entry: VuebuggerEntry) => void>()
 const runCallbacks = (entry: VuebuggerEntry) =>
   callbacks.forEach((cb) => cb(entry))
 const withCallbacks =
@@ -43,5 +43,8 @@ export const remove = withCallbacks(
 export const onUpdate = (
   fn: (entry: VuebuggerEntry) => void,
 ) => {
-  callbacks.push(fn)
+  callbacks.add(fn)
+  return () => {
+    callbacks.delete(fn)
+  }
 }
