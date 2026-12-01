@@ -9,7 +9,14 @@ type EndpointOptions = {
   store: Pick<Store, 'filter' | 'get'>
   /** Ask connected tabs for fresh snapshots before answering. */
   refresh: () => Promise<void>
+  /** Answer requests from other machines too. Defaults to false. */
+  allowRemote?: boolean
 }
+
+/** Loopback addresses, including IPv4-mapped IPv6 (`::ffff:127.0.0.1`). */
+export const isLoopback = (address: string | undefined) =>
+  !!address &&
+  (address === '::1' || /^(::ffff:)?127\./.test(address))
 
 const sendJson = (
   res: ServerResponse,
@@ -26,9 +33,14 @@ const sendJson = (
  * Connect middleware, mounted on the endpoint path (connect strips it):
  * - `GET /?filter=<term>`: every entry whose uid or group matches
  * - `GET /<id>`: an exact uid, or all entries of a group (404 if none)
+ * Non-loopback callers get 403 unless `allowRemote` is set.
  */
 export const createEndpoint =
-  ({ store, refresh }: EndpointOptions) =>
+  ({
+    store,
+    refresh,
+    allowRemote = false,
+  }: EndpointOptions) =>
   async (
     req: IncomingMessage,
     res: ServerResponse,
@@ -36,6 +48,17 @@ export const createEndpoint =
   ) => {
     if (req.method !== 'GET' && req.method !== 'HEAD')
       return next()
+
+    // `vite --host` exposes the dev server to the network; tracked state
+    // can be sensitive, so only the local machine may read it by default
+    if (
+      !allowRemote &&
+      !isLoopback(req.socket?.remoteAddress)
+    )
+      return sendJson(res, 403, {
+        error:
+          'vuebugger state is only served to localhost. Set `allowRemote: true` in vuebuggerAgent() to change this.',
+      })
 
     try {
       const url = new URL(

@@ -17,6 +17,11 @@ export type VuebuggerAgentOptions = {
   path?: string
   /** How long to wait for tabs to send fresh state (ms). Defaults to 150. */
   refreshTimeout?: number
+  /**
+   * Serve state to callers on other machines (e.g. with `vite --host`).
+   * Defaults to false: only loopback requests are answered.
+   */
+  allowRemote?: boolean
 }
 
 const VIRTUAL_ID = 'virtual:vuebugger-client'
@@ -121,7 +126,11 @@ export const vuebuggerAgent = (
 
       server.middlewares.use(
         path,
-        createEndpoint({ store, refresh }),
+        createEndpoint({
+          store,
+          refresh,
+          allowRemote: options.allowRemote,
+        }),
       )
 
       const printUrls = server.printUrls.bind(server)

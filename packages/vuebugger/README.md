@@ -88,8 +88,9 @@ The response is grouped by tab, then by group, then by uid. Refs are unwrapped. 
 | ---------------- | -------------------- | ---------------------------------------- |
 | `path`           | `/__vuebugger/state` | Endpoint path                            |
 | `refreshTimeout` | `150`                | How long to wait for tabs to report (ms) |
+| `allowRemote`    | `false`              | Also answer requests from other machines |
 
-The plugin only runs on `vite serve`. It's read-only and relies on Vite injecting a script into `index.html`, so it doesn't apply to setups that render HTML themselves (SSR frameworks).
+The plugin only runs on `vite serve`. It's read-only, answers only requests from the local machine (others get `403`, even with `vite --host`, unless `allowRemote` is set), and relies on Vite injecting a script into `index.html`, so it doesn't apply to setups that render HTML themselves (SSR frameworks).
 
 ### Skill
 
