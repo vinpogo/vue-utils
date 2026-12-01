@@ -16,7 +16,7 @@ Monorepo with independently-versioned packages:
 
 ## Commands
 
-The toolchain (node, pnpm, just) comes from the Nix flake: `nix develop`, or let direnv load it.
+The toolchain (node, just, and pnpm via corepack) comes from the Nix flake: `nix develop`, or let direnv load it.
 
 All tasks run via just: `just <task>`
 

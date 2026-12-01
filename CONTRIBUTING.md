@@ -6,7 +6,7 @@ versions and changelogs from the commit history with
 
 ## Development Setup
 
-The toolchain (node, pnpm, [just](https://just.systems)) comes from the
+The toolchain (node, [just](https://just.systems), and pnpm via corepack) comes from the
 Nix flake. You need [Nix](https://nixos.org) with flakes enabled; then either
 run `direnv allow` once (the shell loads whenever you `cd` in) or enter it by
 hand with `nix develop`.
