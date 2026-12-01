@@ -42,11 +42,18 @@ describe('key generation', () => {
     expect(typeof key2).toBe('string')
   })
 
-  it('generates valid UUID format', () => {
-    const key = generateKey()
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  it('does not depend on crypto.randomUUID', () => {
+    const original = globalThis.crypto.randomUUID
+    Object.defineProperty(globalThis.crypto, 'randomUUID', {
+      value: undefined,
+      configurable: true,
+    })
 
-    expect(key).toMatch(uuidRegex)
+    expect(() => generateKey()).not.toThrow()
+
+    Object.defineProperty(globalThis.crypto, 'randomUUID', {
+      value: original,
+      configurable: true,
+    })
   })
 })
