@@ -47,6 +47,8 @@ export const vueltipPlugin = {
         window.removeEventListener('keydown', onKeydown)
         listenerCount = 0
       }
+      render(null, container)
+      container.remove()
       unmount.call(app)
     }
   },
