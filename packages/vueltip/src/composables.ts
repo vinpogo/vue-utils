@@ -18,6 +18,18 @@ import {
 } from './state'
 import type { UseTooltipOptions } from './types.ts'
 
+let tooltipIdCounter = 0
+
+const addToken = (list: string | null, token: string) =>
+  [...new Set([...(list ?? '').split(/\s+/), token])]
+    .filter(Boolean)
+    .join(' ')
+const removeToken = (list: string | null, token: string) =>
+  (list ?? '')
+    .split(/\s+/)
+    .filter((t) => t && t !== token)
+    .join(' ')
+
 const sideMap: Record<string, string> = {
   top: 'bottom',
   right: 'left',
@@ -60,6 +72,33 @@ export const useVueltip = ({
     },
     { flush: 'post' },
   )
+  // Link the trigger to the tooltip for assistive tech while it is shown.
+  watch(
+    [debouncedHoveredElement, tooltipElement],
+    ([reference, el], _, onCleanup) => {
+      if (!reference || !el) return
+      el.id ||= `vueltip-${++tooltipIdCounter}`
+      const { id } = el
+      reference.setAttribute(
+        'aria-describedby',
+        addToken(
+          reference.getAttribute('aria-describedby'),
+          id,
+        ),
+      )
+      onCleanup(() => {
+        const rest = removeToken(
+          reference.getAttribute('aria-describedby'),
+          id,
+        )
+        if (rest)
+          reference.setAttribute('aria-describedby', rest)
+        else reference.removeAttribute('aria-describedby')
+      })
+    },
+    { flush: 'post' },
+  )
+
   const middleware = [
     offset(_offset),
     flip(),

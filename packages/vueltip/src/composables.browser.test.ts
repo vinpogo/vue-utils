@@ -167,3 +167,72 @@ describe('useVueltip listener lifecycle', () => {
     debouncedHoveredElement.value = undefined
   })
 })
+
+describe('useVueltip aria-describedby', () => {
+  it('links the reference to the tooltip while shown', async () => {
+    debouncedHoveredElement.value = undefined
+    const { container, unmount } = mountTooltip(TooltipVIf)
+
+    const refEl = document.createElement('div')
+    debouncedHoveredElement.value = refEl
+    await nextTick()
+
+    const el = container.firstElementChild as HTMLElement
+    expect(el.id).not.toBe('')
+    expect(refEl.getAttribute('aria-describedby')).toBe(
+      el.id,
+    )
+
+    debouncedHoveredElement.value = undefined
+    await nextTick()
+    expect(refEl.hasAttribute('aria-describedby')).toBe(
+      false,
+    )
+
+    unmount()
+  })
+
+  it('keeps existing aria-describedby tokens', async () => {
+    debouncedHoveredElement.value = undefined
+    const { container, unmount } =
+      mountTooltip(TooltipVShow)
+
+    const refEl = document.createElement('div')
+    refEl.setAttribute('aria-describedby', 'hint')
+    debouncedHoveredElement.value = refEl
+    await nextTick()
+
+    const el = container.firstElementChild as HTMLElement
+    expect(refEl.getAttribute('aria-describedby')).toBe(
+      `hint ${el.id}`,
+    )
+
+    debouncedHoveredElement.value = undefined
+    await nextTick()
+    expect(refEl.getAttribute('aria-describedby')).toBe(
+      'hint',
+    )
+
+    unmount()
+  })
+
+  it('moves the link when the reference changes', async () => {
+    debouncedHoveredElement.value = undefined
+    const { container, unmount } =
+      mountTooltip(TooltipVShow)
+
+    const a = document.createElement('div')
+    const b = document.createElement('div')
+    debouncedHoveredElement.value = a
+    await nextTick()
+    debouncedHoveredElement.value = b
+    await nextTick()
+
+    const el = container.firstElementChild as HTMLElement
+    expect(a.hasAttribute('aria-describedby')).toBe(false)
+    expect(b.getAttribute('aria-describedby')).toBe(el.id)
+
+    debouncedHoveredElement.value = undefined
+    unmount()
+  })
+})
