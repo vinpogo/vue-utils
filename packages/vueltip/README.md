@@ -204,17 +204,17 @@ Define your own theme by setting CSS variables:
 
 ### Plugin Options
 
-| Option                     | Type                             | Default                    | Description                                                        |
-| -------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------ |
-| `component`                | `Component`                      | Required                   | The Vue component to render as the tooltip                         |
-| `showDelay`                | `number`                         | `0`                        | Delay in ms before the tooltip appears                             |
-| `hideDelay`                | `number`                         | `200`                      | Delay in ms before the tooltip disappears                          |
-| `defaultPlacement`         | `Placement`                      | `'top'`                    | Default placement: `'top'`, `'bottom'`, `'left'`, `'right'`, etc.  |
-| `defaultTruncateDetection` | `'x' \| 'y' \| 'both' \| 'none'` | `'both'`                   | Axis to check for text truncation                                  |
-| `handleDialogModals`       | `boolean`                        | `false`                    | Move the tooltip inside `<dialog>` elements when they are modal    |
-| `placementAttribute`       | `string`                         | `'data-vueltip-placement'` | HTML attribute name for per-element placement overrides            |
-| `keyAttribute`             | `string`                         | `'data-vueltip-key'`       | HTML attribute name used to identify tooltip targets               |
-| `truncateAttribute`        | `string`                         | `'data-vueltip-truncate'`  | HTML attribute name for per-element truncation detection overrides |
+| Option                     | Type                             | Default                    | Description                                                         |
+| -------------------------- | -------------------------------- | -------------------------- | ------------------------------------------------------------------- |
+| `component`                | `Component`                      | Required                   | The Vue component to render as the tooltip                          |
+| `showDelay`                | `number`                         | `0`                        | Delay in ms before the tooltip appears                              |
+| `hideDelay`                | `number`                         | `200`                      | Delay in ms before the tooltip disappears                           |
+| `defaultPlacement`         | `Placement`                      | `'top'`                    | Default placement: `'top'`, `'bottom'`, `'left'`, `'right'`, etc.   |
+| `defaultTruncateDetection` | `'x' \| 'y' \| 'both' \| 'none'` | `'both'`                   | Axis to check for text truncation                                   |
+| `handleDialogModals`       | `boolean`                        | `false`                    | Move the tooltip inside modal `<dialog>` elements and open popovers |
+| `placementAttribute`       | `string`                         | `'data-vueltip-placement'` | HTML attribute name for per-element placement overrides             |
+| `keyAttribute`             | `string`                         | `'data-vueltip-key'`       | HTML attribute name used to identify tooltip targets                |
+| `truncateAttribute`        | `string`                         | `'data-vueltip-truncate'`  | HTML attribute name for per-element truncation detection overrides  |
 
 ### useVueltip Options
 
