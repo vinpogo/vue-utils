@@ -44,12 +44,14 @@ export const connectBridge = (
     else hook.send(EVENT_REMOVE, { uid })
   }
 
-  const sendSnapshot = () => {
+  const sendSnapshot = (
+    entries = byUid.values().map(toSerialized).toArray(),
+  ) => {
     timers.forEach(clearTimeout)
     timers.clear()
     hook.send(EVENT_SNAPSHOT, {
       url: globalThis.location?.href ?? '',
-      entries: byUid.values().map(toSerialized).toArray(),
+      entries,
     })
   }
 
@@ -60,14 +62,15 @@ export const connectBridge = (
       setTimeout(() => flush(uid), delay),
     )
   })
-  const offRequest = hook.onRequest(sendSnapshot)
+  const offRequest = hook.onRequest(() => sendSnapshot())
 
   sendSnapshot()
 
   return () => {
     offUpdate()
     offRequest()
-    timers.forEach(clearTimeout)
-    timers.clear()
+    // the socket may outlive the app (e.g. app.unmount()), so clear
+    // the server's copy instead of leaving stale state behind
+    sendSnapshot([])
   }
 }
