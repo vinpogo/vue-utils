@@ -5,7 +5,7 @@ Vue devtools provide an easy way to inspect component state. But when having som
 ## Features
 
 - Debug composables and reactive state easily
-- Tree-shakable with zero runtime overhead in production
+- Inactive in production builds; define `__ENABLE_VUEBUGGER__` to drop its code entirely (see [Production usage](#production-usage))
 - Simple API: just call `debug(name, state)`
 - Opt-in production mode via `__ENABLE_VUEBUGGER__`
 - Conditionally register state with `debug(name, state, { enable })`
@@ -39,7 +39,7 @@ export const useFoo = (initial: number) => {
   const inc = () => multiplier.value++
   const dec = () => multiplier.value--
 
-  const value = computed(() => initial * multiplier)
+  const value = computed(() => initial * multiplier.value)
 
   debug('useFoo', { multiplier }) // now visible in devtools
 
