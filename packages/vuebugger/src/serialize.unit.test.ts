@@ -132,3 +132,11 @@ test('never throws', () => {
     fine: 1,
   })
 })
+
+test('keeps `__proto__` keys as fields', () => {
+  const parsed = JSON.parse('{"__proto__": 1, "a": 2}')
+  const map = new Map([['__proto__', 3]])
+  expect(JSON.stringify(serialize({ parsed, map }))).toBe(
+    '{"parsed":{"__proto__":1,"a":2},"map":{"__proto__":3}}',
+  )
+})
