@@ -20,7 +20,7 @@
           # pnpm reads `packageManager` in package.json and switches to that
           # exact version itself. nimver comes from npm (devDependencies).
           packages = with pkgs; [
-            nodejs_24
+            nodejs_26
             pnpm_10
             just
           ];

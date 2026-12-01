@@ -21,7 +21,7 @@
     "bump": "nimver bump"
   },
   "devDependencies": {
-    "@tsconfig/node24": "catalog:",
+    "@tsconfig/node26": "catalog:",
     "@types/node": "catalog:",
     "@vingy/nimver": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
