@@ -16,9 +16,11 @@ Monorepo with independently-versioned packages:
 
 ## Commands
 
-All tasks run via mise: `mise run <task>`
+The toolchain (node, pnpm, just) comes from the Nix flake: `nix develop`, or let direnv load it.
 
-`install` `build` `test` `oxlint` `oxfmt` `bump`
+All tasks run via just: `just <task>`
+
+`install` `build` `dev` `test` `oxlint` `oxfmt` `bump`
 
 ## Skills
 

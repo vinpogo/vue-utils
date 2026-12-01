@@ -33,8 +33,8 @@ it('does something', () => {
 ## Running Tests
 
 ```bash
-mise run test                                              # all
-mise exec -- pnpm vitest --run --project unit             # unit only
-mise exec -- pnpm vitest --run --project browser          # browser only
-mise exec -- pnpm vitest --run src/my.unit.test.ts        # single file
+just test --run                                 # all
+just test --run --project unit                  # unit only
+just test --run --project browser               # browser only
+just test --run src/my.unit.test.ts             # single file
 ```

@@ -6,37 +6,42 @@ versions and changelogs from the commit history with
 
 ## Development Setup
 
+The toolchain (node, pnpm, [just](https://just.systems)) comes from the
+Nix flake. You need [Nix](https://nixos.org) with flakes enabled; then either
+run `direnv allow` once (the shell loads whenever you `cd` in) or enter it by
+hand with `nix develop`.
+
 ```bash
 # Install dependencies (also wires up the commit-msg hook, see Versioning)
-pnpm install
+just install
 
-# Build all packages
-pnpm build
+# Build all packages and typecheck
+just build
 
 # Run tests (both browser and unit tests)
-pnpm test
+just test
 
 # Run dev mode (watches for changes and rebuilds all packages)
-pnpm dev
+just dev
 
 # Run the demo application
 pnpm demo
 
 # Lint and format code
-pnpm oxlint
-pnpm oxlint --fix
-pnpm oxfmt
+just oxlint
+just oxlint --fix
+just oxfmt          # check only; `pnpm oxfmt` writes the fixes
 ```
 
-I usually run `pnpm demo` in parallel to `pnpm dev`.
+I usually run `pnpm demo` in parallel to `just dev`.
 
 ## Making Changes
 
 1. Create a branch from `main`
 2. Make your changes in the relevant package under `packages/`
 3. Add tests if applicable
-4. Ensure code passes linting: `pnpm oxlint`
-5. Run tests: `pnpm test`
+4. Ensure code passes linting: `just oxlint`
+5. Run tests: `just test`
 6. open a PR
 
 > Please provide a description of the intended change in the PR.
@@ -66,7 +71,7 @@ A `!` before the colon, or a `BREAKING CHANGE:` footer, is always a major bump.
 Any other type is rejected by the `commit-msg` hook. The mapping lives in
 [`.nimver/config.ini`](./.nimver/config.ini).
 
-`pnpm install` installs that hook for you via a `postinstall` script, and
+`just install` installs that hook for you via a `postinstall` script, and
 refreshes it on every install so it keeps pointing at the current binary. If you
 ever need it back by hand:
 
@@ -96,9 +101,9 @@ Release-Note: Tooltips no longer flicker when the reference is re-rendered.
 ### Cutting a release
 
 ```bash
-pnpm exec nimver bump --dry-run   # preview versions + changelog entries
-pnpm bump                         # write them, commit, and tag
-git push --follow-tags            # pushing the tags publishes to npm
+just bump --dry-run      # preview versions + changelog entries
+just bump                # write them, commit, and tag
+git push --follow-tags   # pushing the tags publishes to npm
 ```
 
 `bump` updates each affected `package.json` and `CHANGELOG.md`, makes one
@@ -106,7 +111,7 @@ git push --follow-tags            # pushing the tags publishes to npm
 triggers its own [`publish.yml`](./.github/workflows/publish.yml) run, which
 publishes only the package that tag names and creates a GitHub release from its
 changelog entry. To release a single package, pass its name:
-`pnpm exec nimver bump @vingy/vueltip`.
+`just bump @vingy/vueltip`.
 
 Because versions come from history, CI needs the full history and the tags —
 that is why release tooling never runs on a shallow clone.

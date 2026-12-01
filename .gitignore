@@ -8,3 +8,4 @@ dist
 coverage
 __screenshots__
 .vitest-attachments
+.direnv
