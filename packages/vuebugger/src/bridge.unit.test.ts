@@ -140,6 +140,26 @@ test('answers requests with a full snapshot', async () => {
   teardown(disconnect)
 })
 
+test('clears the server copy on disconnect', async () => {
+  const { send, disconnect } = setup()
+  const scope = effectScope()
+  scope.run(() => debug('useCount', { count: ref(1) }))
+  await nextTick()
+  send.mockClear()
+
+  disconnect()
+  vi.advanceTimersByTime(50)
+
+  // pending upserts are cancelled, only the empty snapshot goes out
+  expect(send).toHaveBeenCalledExactlyOnceWith(
+    EVENT_SNAPSHOT,
+    { url: '', entries: [] },
+  )
+
+  scope.stop()
+  teardown(() => {})
+})
+
 test('stops listening after disconnect', async () => {
   const { send, offRequest, disconnect } = setup()
   disconnect()
