@@ -24,7 +24,7 @@ jobs:
       contents: write # Creating the GitHub release.
       id-token: write # npm trusted publishing.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: cachix/install-nix-action@v31
 
