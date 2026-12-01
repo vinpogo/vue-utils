@@ -16,5 +16,12 @@ export const plugin: Plugin<[PluginOptions?]> = {
       ({ setupComposableDevtools }) =>
         setupComposableDevtools(app),
     )
+    // only present when the `@vingy/vuebugger/vite` plugin is used
+    const hook = globalThis.__VUEBUGGER_HOOK__
+    if (hook)
+      void import('./bridge').then(({ connectBridge }) => {
+        const disconnect = connectBridge(hook)
+        app.onUnmount(disconnect)
+      })
   },
 }
