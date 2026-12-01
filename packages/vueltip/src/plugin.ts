@@ -21,7 +21,9 @@ let listenerCount = 0
 export const vueltipPlugin = {
   install: (
     app: App,
-    options: Partial<Options & { component: Component }>,
+    options: Partial<
+      Options & { component: Component }
+    > = {},
   ) => {
     const { component, ...rest } = options
     setOptions(rest)

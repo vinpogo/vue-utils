@@ -11,7 +11,7 @@ import { vueltipPlugin } from './plugin'
 const CONTAINER_ID = '__vueltip_root__'
 
 const setup = (
-  options: Parameters<typeof vueltipPlugin.install>[1],
+  options?: Parameters<typeof vueltipPlugin.install>[1],
 ) => {
   const root = document.createElement('div')
   document.body.appendChild(root)
@@ -55,6 +55,15 @@ describe('vueltipPlugin', () => {
     expect(unmounted).toBe(true)
     expect(document.getElementById(CONTAINER_ID)).toBeNull()
 
+    teardown(root)
+  })
+
+  it('installs without options', () => {
+    const { app, root } = setup()
+
+    expect(document.getElementById(CONTAINER_ID)).toBeNull()
+
+    app.unmount()
     teardown(root)
   })
 })
