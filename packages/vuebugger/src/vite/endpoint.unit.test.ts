@@ -8,25 +8,32 @@ import { expect, test, vi } from 'vitest'
 import { createEndpoint, isLoopback } from './endpoint'
 import { createStore } from './store'
 
-const setup = ({ allowRemote = false } = {}) => {
+const setup = ({
+  allowRemote = false,
+  answered = true,
+} = {}) => {
   const store = createStore<object>()
-  store.applySnapshot(
-    {},
-    {
+  const tab = {}
+  const snapshot = (name: string, at: number) =>
+    store.applySnapshot(tab, {
       url: 'http://localhost/',
       entries: [
         {
           uid: 'Foo/useForm-1',
           groupId: 'useForm',
           componentName: 'Foo',
-          state: { name: 'x' },
+          state: { name },
         },
       ],
-    },
-  )
-  const refresh = vi.fn<() => Promise<void>>(() =>
-    Promise.resolve(),
-  )
+      at,
+    })
+  snapshot('x', 10)
+  // like the real refresher: the tab answers with a new snapshot, or not
+  const refresh = vi.fn<() => Promise<number>>(() => {
+    const asked = store.lastSnapshot()
+    if (answered) snapshot('y', 20)
+    return Promise.resolve(asked)
+  })
   const endpoint = createEndpoint({
     store,
     refresh,
@@ -78,10 +85,69 @@ test('lists everything after refreshing', async () => {
   expect(res.headers['Content-Type']).toBe(
     'application/json',
   )
+  expect(res.json.tabs[0]).toMatchObject({
+    capturedAt: 20,
+    fresh: true,
+  })
   expect(
     res.json.tabs[0].groups.useForm['Foo/useForm-1'],
-  ).toEqual({ componentName: 'Foo', state: { name: 'x' } })
+  ).toEqual({ componentName: 'Foo', state: { name: 'y' } })
 })
+
+test('marks tabs that did not answer the refresh', async () => {
+  const { request } = setup({ answered: false })
+  const res = await request('/')
+  expect(res.status).toBe(200)
+  expect(res.json.tabs[0]).toMatchObject({
+    capturedAt: 10,
+    fresh: false,
+  })
+})
+
+test('adds history with ?history= and ?since=', async () => {
+  const { request } = setup()
+  const entryOf = (json: any) =>
+    json.tabs[0].groups.useForm['Foo/useForm-1']
+
+  expect(
+    entryOf((await request('/useForm?history=5')).json)
+      .history,
+  ).toEqual([
+    { at: 10, state: { name: 'x' } },
+    { at: 20, state: { name: 'y' } },
+  ])
+  expect(
+    entryOf((await request('/?since=11')).json).history,
+  ).toEqual([{ at: 20, state: { name: 'y' } }])
+})
+
+test('treats a leading // as part of the path', async () => {
+  const { request } = setup()
+  const res = await request('//useForm')
+  expect(res.status).toBe(200)
+  expect(Object.keys(res.json.tabs[0].groups)).toEqual([
+    'useForm',
+  ])
+})
+
+test.each([
+  '/?history=-1',
+  '/?history=abc',
+  '/?history=',
+  '/?since=1.5',
+  '/?since=',
+  '/%E0%A4%A',
+])(
+  'rejects %s with a 400 without refreshing',
+  async (path) => {
+    const { request, refresh } = setup()
+    const res = await request(path)
+    expect(res.status).toBe(400)
+    expect(res.json.error).toBeTruthy()
+    expect(res.next).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
+  },
+)
 
 test('filters with ?filter=', async () => {
   const { request } = setup()

@@ -59,7 +59,7 @@ See the demo app in [demo/](../../demo/).
 
 ## Agent access
 
-Coding agents can't open Vue Devtools. The `vuebuggerAgent()` Vite plugin streams the state tracked with `debug()` from the browser to the dev server and serves it as JSON, so agents (and you, with curl) can read it.
+Coding agents can't open Vue Devtools. The `vuebuggerAgent()` Vite plugin lets them read the state registered with `debug()` from the dev server, and the vuebugger skill teaches them how.
 
 ```ts
 // vite.config.ts
@@ -70,67 +70,30 @@ export default defineConfig({
 })
 ```
 
-The dev server prints the endpoint on startup:
-
-```
-➜  Vuebugger: http://localhost:5173/__vuebugger/state
-```
-
-| Request                          | Returns                                        |
-| -------------------------------- | ---------------------------------------------- |
-| `GET /__vuebugger/state`         | All entries from every open tab                |
-| `GET /__vuebugger/state?filter=` | Entries whose uid or group contains the term   |
-| `GET /__vuebugger/state/<id>`    | One group, or one exact uid (`404` if unknown) |
-
-The response is grouped by tab, then by group, then by uid. Refs are unwrapped. Functions, DOM nodes, cycles and very deep values are replaced with readable placeholders. Every request asks the open tabs for fresh state first.
-
-| Option           | Default              | Description                              |
-| ---------------- | -------------------- | ---------------------------------------- |
-| `path`           | `/__vuebugger/state` | Endpoint path                            |
-| `refreshTimeout` | `150`                | How long to wait for tabs to report (ms) |
-| `allowRemote`    | `false`              | Also answer requests from other machines |
-
-The plugin only runs on `vite serve`. It's read-only, answers only requests from the local machine (others get `403`, even with `vite --host`, unless `allowRemote` is set), and relies on Vite injecting a script into `index.html`, so it doesn't apply to setups that render HTML themselves (SSR frameworks).
-
-### Skill
-
-A ready-made skill teaches agents when and how to query the endpoint. Install it into your project:
-
 ```bash
-npx skills add vinpogo/vue-utils   # or: npx skills add vinpogo/vuebugger
+npx skills add vinpogo/vue-utils --skill vuebugger
 ```
 
 Or copy [`skills/vuebugger/SKILL.md`](../../skills/vuebugger/SKILL.md) into your agent's skills folder (e.g. `.claude/skills/vuebugger/SKILL.md`).
 
+| Option           | Default              | Description                              |
+| ---------------- | -------------------- | ---------------------------------------- |
+| `path`           | `/__vuebugger/state` | Endpoint path                            |
+| `refreshTimeout` | `1000`               | Longest wait for a tab to reply (ms)     |
+| `historySize`    | `50`                 | Changes kept per entry                   |
+| `allowRemote`    | `false`              | Also answer requests from other machines |
+
+The plugin only runs on `vite serve` and only answers requests from the local machine, even with `vite --host`, unless `allowRemote` is set.
+
 ## Production usage
 
-By default, Vuebugger is only active when `import.meta.env.DEV` is `true`, so it is automatically disabled and tree-shaken away in production builds with zero runtime overhead.
-
-If you need Vuebugger active in a production build (e.g. for staging environments or opt-in debugging), set `__ENABLE_VUEBUGGER__` in your `vite.config.ts`:
-
-```ts
-export default defineConfig({
-  define: {
-    __ENABLE_VUEBUGGER__: true,
-  },
-})
-```
-
-Setting it to `false` explicitly disables Vuebugger even in development:
-
-```ts
-define: {
-  __ENABLE_VUEBUGGER__: false,
-}
-```
-
-When `__ENABLE_VUEBUGGER__` is not defined at all, the original behaviour is preserved — active in dev, inactive in production.
-
-Define `__ENABLE_VUEBUGGER__` explicitly so production builds don't emit the devtools chunk at all. If it is left undefined, the chunk is still emitted but never loaded:
+`debug()` is active only when `import.meta.env.DEV` is `true`, so in production builds it does nothing. Define `__ENABLE_VUEBUGGER__` to decide yourself, which also leaves vuebugger's code out of builds where it is `false`:
 
 ```ts
 export default defineConfig(({ command }) => ({
   define: {
+    // `true` keeps it active in production builds (e.g. staging),
+    // `false` turns it off in development too
     __ENABLE_VUEBUGGER__: command === 'serve',
   },
 }))

@@ -18,6 +18,8 @@ export const setUidGenerator = (fn: () => string) => {
 
 export type DebugOptions = {
   enable?: MaybeRefOrGetter<boolean>
+  /** Agent endpoint history: at most one change per 100ms (default), or every change */
+  history?: 'throttled' | 'every-change'
 }
 
 export const moduleScopes = new Map<
@@ -28,6 +30,7 @@ export const moduleScopes = new Map<
 const createDebugScope = <T extends Record<string, any>>(
   groupId: VuebuggerEntry['groupId'],
   state: T,
+  options: DebugOptions | undefined,
   run: (entry: VuebuggerEntry) => void,
 ) => {
   const instance = getCurrentInstance()
@@ -44,6 +47,7 @@ const createDebugScope = <T extends Record<string, any>>(
     componentName,
     componentInstance: instance,
     debugState: state,
+    sendsEveryChange: options?.history === 'every-change',
   }
 
   const currentScope = getCurrentScope()
@@ -78,7 +82,7 @@ export const debug = <T extends Record<string, any>>(
   )
     return state
 
-  createDebugScope(groupId, state, (entry) => {
+  createDebugScope(groupId, state, options, (entry) => {
     if (options?.enable === undefined) {
       watch(
         () => state,
