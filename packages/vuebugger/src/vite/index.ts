@@ -1,6 +1,7 @@
 import type { Plugin, WebSocketClient } from 'vite'
 
 import {
+  EVENT_DETACH,
   EVENT_REMOVE,
   EVENT_REQUEST,
   EVENT_SNAPSHOT,
@@ -10,13 +11,16 @@ import {
   type UpsertPayload,
 } from '../protocol'
 import { createEndpoint } from './endpoint'
+import { createRefresher } from './refresh'
 import { createStore } from './store'
 
 export type VuebuggerAgentOptions = {
   /** Endpoint path. Defaults to `/__vuebugger/state`. */
   path?: string
-  /** How long to wait for tabs to send fresh state (ms). Defaults to 150. */
+  /** Longest wait for a tab to reply (ms). Defaults to 1000. */
   refreshTimeout?: number
+  /** Changes kept per entry. Defaults to 50. */
+  historySize?: number
   /**
    * Serve state to callers on other machines (e.g. with `vite --host`).
    * Defaults to false: only loopback requests are answered.
@@ -26,6 +30,8 @@ export type VuebuggerAgentOptions = {
 
 const VIRTUAL_ID = 'virtual:vuebugger-client'
 const RESOLVED_ID = `\0${VIRTUAL_ID}`
+const RUNTIME_IMPORT =
+  /(?:\bfrom|\bimport\s*\(?)\s*['"]@vingy\/vuebugger['"]/
 
 // Runs in the browser as a vite-served module, so it gets `import.meta.hot`
 // (pre-bundled deps like the runtime itself do not).
@@ -52,7 +58,7 @@ export const vuebuggerAgent = (
   options: VuebuggerAgentOptions = {},
 ): Plugin => {
   const path = options.path ?? '/__vuebugger/state'
-  const refreshTimeout = options.refreshTimeout ?? 150
+  const refreshTimeout = options.refreshTimeout ?? 1000
   let base = '/'
 
   return {
@@ -71,6 +77,18 @@ export const vuebuggerAgent = (
       if (id === RESOLVED_ID) return clientCode
     },
 
+    // for HTML Vite doesn't serve; appended so source map lines stay put
+    transform(code, id, transformOptions) {
+      if (
+        transformOptions?.ssr ||
+        id.startsWith('\0') ||
+        id.includes('/node_modules/') ||
+        !RUNTIME_IMPORT.test(code)
+      )
+        return
+      return `${code}\nimport ${JSON.stringify(VIRTUAL_ID)};\n`
+    },
+
     transformIndexHtml() {
       return [
         {
@@ -85,16 +103,24 @@ export const vuebuggerAgent = (
     },
 
     configureServer(server) {
-      const store = createStore<WebSocketClient>()
+      const store = createStore<WebSocketClient>({
+        historySize: options.historySize,
+      })
+      const refresher = createRefresher({
+        store,
+        request: () => server.ws.send(EVENT_REQUEST, {}),
+        timeout: refreshTimeout,
+      })
 
       // forget a tab once its socket closes (reload, navigation, close)
       const tracked = new WeakSet<WebSocketClient>()
       const track = (client: WebSocketClient) => {
         if (tracked.has(client)) return
         tracked.add(client)
-        client.socket.once('close', () =>
-          store.dropClient(client),
-        )
+        client.socket.once('close', () => {
+          store.dropClient(client)
+          refresher.settle(client)
+        })
       }
 
       server.ws.on(
@@ -102,13 +128,14 @@ export const vuebuggerAgent = (
         (payload: SnapshotPayload, client) => {
           track(client)
           store.applySnapshot(client, payload)
+          refresher.settle(client)
         },
       )
       server.ws.on(
         EVENT_UPSERT,
-        ({ entry }: UpsertPayload, client) => {
+        ({ entry, at }: UpsertPayload, client) => {
           track(client)
-          store.upsert(client, entry)
+          store.upsert(client, entry, at)
         },
       )
       server.ws.on(
@@ -116,19 +143,16 @@ export const vuebuggerAgent = (
         ({ uid }: RemovePayload, client) =>
           store.remove(client, uid),
       )
-
-      const refresh = () => {
-        server.ws.send(EVENT_REQUEST, {})
-        return new Promise<void>((resolve) =>
-          setTimeout(resolve, refreshTimeout),
-        )
-      }
+      server.ws.on(EVENT_DETACH, (_, client) => {
+        store.dropClient(client)
+        refresher.settle(client)
+      })
 
       server.middlewares.use(
         path,
         createEndpoint({
           store,
-          refresh,
+          refresh: refresher.refresh,
           allowRemote: options.allowRemote,
         }),
       )

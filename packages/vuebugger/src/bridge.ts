@@ -1,4 +1,5 @@
 import {
+  EVENT_DETACH,
   EVENT_REMOVE,
   EVENT_SNAPSHOT,
   EVENT_UPSERT,
@@ -28,40 +29,62 @@ export const connectBridge = (
   hook: VuebuggerHook,
   { delay = 100 }: BridgeOptions = {},
 ) => {
-  const timers = new Map<
+  // throttled, not debounced: a value that keeps changing is still sent
+  const throttles = new Map<
     string,
-    ReturnType<typeof setTimeout>
+    {
+      timer: ReturnType<typeof setTimeout>
+      changed: boolean
+    }
   >()
 
-  // deep watchers fire often, only send the latest state per uid
-  const flush = (uid: string) => {
-    timers.delete(uid)
+  const send = (uid: string) => {
     const entry = byUid.get(uid)
     if (entry)
       hook.send(EVENT_UPSERT, {
         entry: toSerialized(entry),
+        at: Date.now(),
       })
     else hook.send(EVENT_REMOVE, { uid })
+  }
+
+  const startThrottle = (uid: string) => {
+    const throttle = {
+      changed: false,
+      timer: setTimeout(() => {
+        throttles.delete(uid)
+        if (!throttle.changed) return
+        send(uid)
+        startThrottle(uid)
+      }, delay),
+    }
+    throttles.set(uid, throttle)
   }
 
   const sendSnapshot = (
     entries = byUid.values().map(toSerialized).toArray(),
   ) => {
-    timers.forEach(clearTimeout)
-    timers.clear()
+    throttles.forEach(({ timer }) => clearTimeout(timer))
+    throttles.clear()
     hook.send(EVENT_SNAPSHOT, {
       url: globalThis.location?.href ?? '',
       entries,
+      at: Date.now(),
     })
   }
 
-  const offUpdate = onUpdate(({ uid }) => {
-    clearTimeout(timers.get(uid))
-    timers.set(
-      uid,
-      setTimeout(() => flush(uid), delay),
-    )
-  })
+  const offUpdate = onUpdate(
+    ({ uid, sendsEveryChange }) => {
+      if (sendsEveryChange) return send(uid)
+      const throttle = throttles.get(uid)
+      if (throttle) {
+        throttle.changed = true
+        return
+      }
+      send(uid)
+      startThrottle(uid)
+    },
+  )
   const offRequest = hook.onRequest(() => sendSnapshot())
 
   sendSnapshot()
@@ -69,8 +92,9 @@ export const connectBridge = (
   return () => {
     offUpdate()
     offRequest()
-    // the socket may outlive the app (e.g. app.unmount()), so clear
-    // the server's copy instead of leaving stale state behind
-    sendSnapshot([])
+    throttles.forEach(({ timer }) => clearTimeout(timer))
+    throttles.clear()
+    // the socket may outlive the app (e.g. app.unmount())
+    hook.send(EVENT_DETACH, {})
   }
 }

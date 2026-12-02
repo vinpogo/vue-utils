@@ -5,6 +5,7 @@ export const EVENT_SNAPSHOT = 'vuebugger:snapshot'
 export const EVENT_UPSERT = 'vuebugger:upsert'
 export const EVENT_REMOVE = 'vuebugger:remove'
 export const EVENT_REQUEST = 'vuebugger:request'
+export const EVENT_DETACH = 'vuebugger:detach'
 
 export type SerializedEntry = {
   uid: string
@@ -16,14 +17,19 @@ export type SerializedEntry = {
 export type SnapshotPayload = {
   url: string
   entries: SerializedEntry[]
+  at: number
 }
-export type UpsertPayload = { entry: SerializedEntry }
+export type UpsertPayload = {
+  entry: SerializedEntry
+  at: number
+}
 export type RemovePayload = { uid: string }
 
 export type BridgeMessages = {
   [EVENT_SNAPSHOT]: SnapshotPayload
   [EVENT_UPSERT]: UpsertPayload
   [EVENT_REMOVE]: RemovePayload
+  [EVENT_DETACH]: Record<string, never>
 }
 
 /**

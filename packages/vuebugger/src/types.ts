@@ -7,6 +7,7 @@ export type VuebuggerEntry = {
   componentName: string
   componentInstance: ComponentInternalInstance | null
   debugState: Record<string, any>
+  sendsEveryChange?: boolean
 }
 
 export type DevtoolsApi = Parameters<
