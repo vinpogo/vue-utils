@@ -14,7 +14,11 @@ const setup = ({
 } = {}) => {
   const store = createStore<object>()
   const tab = {}
-  const snapshot = (name: string, at: number) =>
+  const snapshot = (
+    name: string,
+    at: number,
+    requestId?: string,
+  ) =>
     store.applySnapshot(tab, {
       url: 'http://localhost/',
       entries: [
@@ -26,13 +30,13 @@ const setup = ({
         },
       ],
       at,
+      requestId,
     })
   snapshot('x', 10)
-  // like the real refresher: the tab answers with a new snapshot, or not
-  const refresh = vi.fn<() => Promise<number>>(() => {
-    const asked = store.lastSnapshot()
-    if (answered) snapshot('y', 20)
-    return Promise.resolve(asked)
+  // like the real refresher: the tab answers the request, or not
+  const refresh = vi.fn<() => Promise<string>>(() => {
+    if (answered) snapshot('y', 20, 'r1')
+    return Promise.resolve('r1')
   })
   const endpoint = createEndpoint({
     store,

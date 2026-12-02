@@ -1,22 +1,23 @@
 import type { Store } from './store'
 
 type RefresherOptions<Client extends object> = {
-  store: Pick<Store<Client>, 'lastSnapshot' | 'clients'>
-  request: () => void
+  store: Pick<Store<Client>, 'clients'>
+  request: (id: string) => void
   timeout: number
 }
 
 type Round<Client> = {
+  id: string
   waiting: Set<Client>
   answered: boolean
-  promise: Promise<number>
+  promise: Promise<string>
   done: () => void
 }
 
 /**
- * Resolves with `freshAfter` once every tab has answered, or after `timeout`.
- * Once a tab has answered, its state may predate a new request, so later
- * requests share one follow-up round instead of joining.
+ * Resolves with the request id (`freshFor`) once every tab has answered it,
+ * or after `timeout`. Once a tab has answered, its state may predate a new
+ * request, so later requests share one follow-up round instead of joining.
  */
 export const createRefresher = <Client extends object>({
   store,
@@ -24,34 +25,36 @@ export const createRefresher = <Client extends object>({
   timeout,
 }: RefresherOptions<Client>) => {
   let round: Round<Client> | undefined
-  let followUp: Promise<number> | undefined
+  let followUp: Promise<string> | undefined
+  let requests = 0
 
-  const startRound = (): Promise<number> => {
-    const asked = store.lastSnapshot()
+  const startRound = (): Promise<string> => {
+    const id = String(++requests)
     const waiting = new Set(store.clients())
-    if (waiting.size === 0) return Promise.resolve(asked)
+    if (waiting.size === 0) return Promise.resolve(id)
 
-    let resolve!: (snapshot: number) => void
-    const promise = new Promise<number>((r) => {
+    let resolve!: (id: string) => void
+    const promise = new Promise<string>((r) => {
       resolve = r
     })
     const timer = setTimeout(() => current.done(), timeout)
     const current: Round<Client> = {
+      id,
       waiting,
       answered: false,
       promise,
       done: () => {
         clearTimeout(timer)
         if (round === current) round = undefined
-        resolve(asked)
+        resolve(id)
       },
     }
     round = current
-    request()
+    request(id)
     return promise
   }
 
-  const refresh = (): Promise<number> => {
+  const refresh = (): Promise<string> => {
     if (followUp) return followUp
     if (!round) return startRound()
     if (!round.answered) return round.promise
@@ -62,11 +65,17 @@ export const createRefresher = <Client extends object>({
     return followUp
   }
 
-  const settle = (client: Client) => {
+  const stopWaiting = (client: Client) => {
     if (!round?.waiting.delete(client)) return
     round.answered = true
     if (round.waiting.size === 0) round.done()
   }
 
-  return { refresh, settle }
+  /** A snapshot counts only if it answers the running round. */
+  const settle = (client: Client, requestId?: string) => {
+    if (requestId !== undefined && requestId === round?.id)
+      stopWaiting(client)
+  }
+
+  return { refresh, settle, forget: stopWaiting }
 }

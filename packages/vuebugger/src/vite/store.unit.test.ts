@@ -253,17 +253,23 @@ test('a snapshot keeps the history of entries it still has', () => {
   )
 })
 
-test('marks tabs without a snapshot after `freshAfter` as not fresh', () => {
-  const { store, tabB } = setup()
-  const asked = store.lastSnapshot()
+test('marks tabs fresh only when their snapshot answered `freshFor`', () => {
+  const { store, tabA, tabB } = setup()
+  store.applySnapshot(tabA, {
+    url: 'http://localhost/a',
+    entries: [],
+    at: 30,
+    requestId: 'old',
+  })
   store.applySnapshot(tabB, {
     url: 'http://localhost/b',
     entries: [],
     at: 30,
+    requestId: 'r2',
   })
   expect(
     store
-      .filter('', { freshAfter: asked })
+      .filter('', { freshFor: 'r2' })
       .tabs.map(({ url, fresh }) => ({ url, fresh })),
   ).toEqual([
     { url: 'http://localhost/a', fresh: false },
