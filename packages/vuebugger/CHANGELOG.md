@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.4-beta.3] - 2026-12-02
+
+### Commits
+- fix(vuebugger): keep no history with historySize 0
+- fix(vuebugger): only count snapshots that answer the current refresh
+
 ## [0.4.4-beta.2] - 2026-12-02
 
 ### vuebugger
