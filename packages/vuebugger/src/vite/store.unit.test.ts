@@ -166,6 +166,27 @@ test('records changes, skipping unchanged state', () => {
   expect(cart(store)).not.toHaveProperty('history')
 })
 
+test('keeps no history with `historySize: 0`', () => {
+  const store = createStore<object>({ historySize: 0 })
+  const tab = {}
+  store.applySnapshot(tab, {
+    url: 'http://localhost/',
+    entries: [entry('Baz', 'useCart', { items: 0 })],
+    at: 10,
+  })
+  store.upsert(
+    tab,
+    entry('Baz', 'useCart', { items: 1 }),
+    20,
+  )
+
+  const result = store.get('useCart', { history: 10 })
+  const cartEntry =
+    result.tabs[0]!.groups.useCart!['Baz/useCart-1']!
+  expect(cartEntry.state).toEqual({ items: 1 })
+  expect(cartEntry.history).toEqual([])
+})
+
 test('keeps the last `historySize` changes', () => {
   const { store, tabB } = setup()
   for (let items = 1; items <= 5; items++)
