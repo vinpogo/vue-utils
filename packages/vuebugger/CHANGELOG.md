@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.4.4] - 2026-12-02
+
+### vuebugger
+- The agent endpoint now answers as soon as every tab has replied, and marks tabs that didn't reply in time with `fresh: false`. `?history=<n>` and `?since=<ms>` return each entry's recent changes, recorded at most every 100ms, or on every change with `debug(name, state, { history: 'every-change' })`. The endpoint also works when the page's HTML isn't served by Vite.
+
+### Commits
+- ci: publish only the tagged package and create its github release
+- chore: leave generated changelogs out of oxfmt
+- chore: bump @vingy/nimver to 5.2.0
+- build(deps): bump oxfmt from 0.73.0 to 0.74.0
+- build(deps): bump @vingy/nimver from 5.2.0 to 5.3.1
+- build: replace mise with a nix flake and just
+- chore: add merge skill
+- chore: bump @tsconfig/node24 to 24.0.6
+- chore: bump @types/node to 24.19.4
+- chore: bump vue to 3.5.46
+- chore: bump vue-tsc and @vue/language-core to 3.3.14
+- chore: bump @microsoft/api-extractor to 7.60.2
+- chore: bump @vitejs/plugin-vue to 6.0.11
+- chore: bump vitest and @vitest/browser-playwright to 5.1.2
+- chore: bump playwright to 1.65.1
+- chore: bump vite to 8.4.0
+- chore: bump oxlint to 1.96.0
+- chore: bump oxfmt to 0.81.0
+- chore: bump tailwindcss and @tailwindcss/vite to 4.3.5
+- chore: bump pnpm to 10.34.9
+- ci: bump actions/checkout to v7
+- ci: bump actions/cache to v6
+- ci: bump cachix/install-nix-action to v32
+- ci: bump softprops/action-gh-release to v3.0.5
+- build: move to node 26
+- chore: bump pnpm to 12.25.1
+- feat(vuebugger): serve tracked state to agents via a vite dev-server endpoint
+- docs: add vuebugger agent skill
+- chore: add vuebuger skills to vuebugger versionoing attribution
+- fix(vuebugger): only serve agent state to local callers
+- fix(vuebugger): group agent state in maps so browser ids cannot pollute prototypes
+- fix(vuebugger): clear agent state on the server when the app unmounts
+- fix(vuebugger): keep __proto__ keys when serializing agent state
+- build(deps): bump the npm_and_yarn group across 1 directory with 6 updates
+- feat(vuebugger): add history tracking and refresh logic
+- fix(vuebugger): keep no history with historySize 0
+- fix(vuebugger): only count snapshots that answer the current refresh
+
 ## [0.4.4-beta.3] - 2026-12-02
 
 ### Commits
