@@ -18,12 +18,15 @@ export type SnapshotPayload = {
   url: string
   entries: SerializedEntry[]
   at: number
+  /** The request it answers; absent when the tab sent it on its own */
+  requestId?: string
 }
 export type UpsertPayload = {
   entry: SerializedEntry
   at: number
 }
 export type RemovePayload = { uid: string }
+export type RequestPayload = { id: string }
 
 export type BridgeMessages = {
   [EVENT_SNAPSHOT]: SnapshotPayload
@@ -41,5 +44,7 @@ export type VuebuggerHook = {
     event: E,
     payload: BridgeMessages[E],
   ) => void
-  onRequest: (cb: () => void) => () => void
+  onRequest: (
+    cb: (request: RequestPayload) => void,
+  ) => () => void
 }

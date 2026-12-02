@@ -21,7 +21,9 @@ const START = 1_000
 const setup = () => {
   vi.useFakeTimers({ now: START })
   setUidGenerator(() => 'id')
-  let request: (() => void) | undefined
+  let request:
+    | Parameters<VuebuggerHook['onRequest']>[0]
+    | undefined
   const offRequest = vi.fn<() => void>()
   const send = vi.fn<VuebuggerHook['send']>()
   const hook: VuebuggerHook = {
@@ -36,7 +38,7 @@ const setup = () => {
     send,
     offRequest,
     disconnect,
-    request: () => request?.(),
+    request: (id = '1') => request?.({ id }),
   }
 }
 
@@ -175,7 +177,7 @@ test('answers requests with a full snapshot', async () => {
   await nextTick()
   send.mockClear()
 
-  request()
+  request('7')
 
   expect(send).toHaveBeenCalledExactlyOnceWith(
     EVENT_SNAPSHOT,
@@ -190,6 +192,7 @@ test('answers requests with a full snapshot', async () => {
         },
       ],
       at: START,
+      requestId: '7',
     },
   )
   // the pending change went out with the snapshot

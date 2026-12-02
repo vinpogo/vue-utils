@@ -7,6 +7,7 @@ import {
   EVENT_SNAPSHOT,
   EVENT_UPSERT,
   type RemovePayload,
+  type RequestPayload,
   type SnapshotPayload,
   type UpsertPayload,
 } from '../protocol'
@@ -39,7 +40,7 @@ const clientCode = `
 if (import.meta.hot) {
   const hot = import.meta.hot
   const listeners = new Set()
-  hot.on(${JSON.stringify(EVENT_REQUEST)}, () => listeners.forEach((cb) => cb()))
+  hot.on(${JSON.stringify(EVENT_REQUEST)}, (request) => listeners.forEach((cb) => cb(request)))
   globalThis.__VUEBUGGER_HOOK__ = {
     send: (event, payload) => hot.send(event, payload),
     onRequest: (cb) => {
@@ -108,7 +109,10 @@ export const vuebuggerAgent = (
       })
       const refresher = createRefresher({
         store,
-        request: () => server.ws.send(EVENT_REQUEST, {}),
+        request: (id) =>
+          server.ws.send(EVENT_REQUEST, {
+            id,
+          } satisfies RequestPayload),
         timeout: refreshTimeout,
       })
 
@@ -119,7 +123,7 @@ export const vuebuggerAgent = (
         tracked.add(client)
         client.socket.once('close', () => {
           store.dropClient(client)
-          refresher.settle(client)
+          refresher.forget(client)
         })
       }
 
@@ -128,7 +132,7 @@ export const vuebuggerAgent = (
         (payload: SnapshotPayload, client) => {
           track(client)
           store.applySnapshot(client, payload)
-          refresher.settle(client)
+          refresher.settle(client, payload.requestId)
         },
       )
       server.ws.on(
@@ -145,7 +149,7 @@ export const vuebuggerAgent = (
       )
       server.ws.on(EVENT_DETACH, (_, client) => {
         store.dropClient(client)
-        refresher.settle(client)
+        refresher.forget(client)
       })
 
       server.middlewares.use(

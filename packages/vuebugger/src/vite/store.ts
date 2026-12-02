@@ -15,8 +15,8 @@ type Tab = {
   url: string
   entries: Map<string, StoredEntry>
   capturedAt: number
-  /** Store-wide number of its latest full snapshot */
-  snapshot: number
+  /** The request its latest snapshot answered */
+  answered?: string
 }
 
 export type QueriedEntry = Omit<
@@ -39,8 +39,8 @@ export type QueriedTab = {
 export type QueryResult = { tabs: QueriedTab[] }
 
 export type QueryOptions = {
-  /** A `lastSnapshot()` number: tabs that sent a snapshot since are fresh */
-  freshAfter?: number
+  /** A request id: tabs whose latest snapshot answered it are fresh */
+  freshFor?: string
   history?: number
   since?: number
 }
@@ -55,7 +55,6 @@ export const createStore = <Client extends object>({
   historySize = 50,
 }: StoreOptions = {}) => {
   const tabs = new Map<Client, Tab>()
-  let snapshots = 0
 
   const record = (
     entries: Map<string, StoredEntry>,
@@ -79,7 +78,7 @@ export const createStore = <Client extends object>({
 
   const applySnapshot = (
     client: Client,
-    { url, entries, at }: SnapshotPayload,
+    { url, entries, at, requestId }: SnapshotPayload,
   ) => {
     const previous = tabs.get(client)?.entries
     const next = new Map<string, StoredEntry>()
@@ -92,7 +91,7 @@ export const createStore = <Client extends object>({
       url,
       entries: next,
       capturedAt: at,
-      snapshot: ++snapshots,
+      answered: requestId,
     })
   }
 
@@ -103,12 +102,7 @@ export const createStore = <Client extends object>({
   ) => {
     let tab = tabs.get(client)
     if (!tab) {
-      tab = {
-        url: '',
-        entries: new Map(),
-        capturedAt: at,
-        snapshot: 0,
-      }
+      tab = { url: '', entries: new Map(), capturedAt: at }
       tabs.set(client, tab)
     }
     record(tab.entries, entry, at)
@@ -121,8 +115,6 @@ export const createStore = <Client extends object>({
   const dropClient = (client: Client) => {
     tabs.delete(client)
   }
-
-  const lastSnapshot = () => snapshots
 
   const clients = () => Array.from(tabs.keys())
 
@@ -188,9 +180,9 @@ export const createStore = <Client extends object>({
         .map(({ tab, groups }) => ({
           url: tab.url,
           capturedAt: tab.capturedAt,
-          ...(options.freshAfter === undefined
+          ...(options.freshFor === undefined
             ? {}
-            : { fresh: tab.snapshot > options.freshAfter }),
+            : { fresh: tab.answered === options.freshFor }),
           groups: Object.fromEntries(
             Array.from(groups, ([groupId, group]) => [
               groupId,
@@ -223,7 +215,6 @@ export const createStore = <Client extends object>({
     upsert,
     remove,
     dropClient,
-    lastSnapshot,
     clients,
     filter,
     get,

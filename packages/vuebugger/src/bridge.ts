@@ -61,15 +61,14 @@ export const connectBridge = (
     throttles.set(uid, throttle)
   }
 
-  const sendSnapshot = (
-    entries = byUid.values().map(toSerialized).toArray(),
-  ) => {
+  const sendSnapshot = (requestId?: string) => {
     throttles.forEach(({ timer }) => clearTimeout(timer))
     throttles.clear()
     hook.send(EVENT_SNAPSHOT, {
       url: globalThis.location?.href ?? '',
-      entries,
+      entries: byUid.values().map(toSerialized).toArray(),
       at: Date.now(),
+      ...(requestId === undefined ? {} : { requestId }),
     })
   }
 
@@ -85,7 +84,9 @@ export const connectBridge = (
       startThrottle(uid)
     },
   )
-  const offRequest = hook.onRequest(() => sendSnapshot())
+  const offRequest = hook.onRequest(({ id }) =>
+    sendSnapshot(id),
+  )
 
   sendSnapshot()
 

@@ -7,8 +7,8 @@ import type { QueryOptions, Store } from './store'
 
 type EndpointOptions = {
   store: Pick<Store, 'filter' | 'get'>
-  /** Ask connected tabs for fresh snapshots before answering; resolves with `freshAfter`. */
-  refresh: () => Promise<number>
+  /** Ask connected tabs for fresh snapshots before answering; resolves with `freshFor`. */
+  refresh: () => Promise<string>
   /** Answer requests from other machines too. Defaults to false. */
   allowRemote?: boolean
 }
@@ -100,7 +100,7 @@ export const createEndpoint =
         since: parseCount(url.searchParams, 'since'),
       }
 
-      options.freshAfter = await refresh()
+      options.freshFor = await refresh()
 
       if (!id)
         return sendJson(
