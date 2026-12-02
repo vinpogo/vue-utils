@@ -64,21 +64,17 @@ export const createStore = <Client extends object>({
   ) => {
     const json = JSON.stringify(entry.state)
     const stored = entries.get(entry.uid)
-    if (!stored) {
-      entries.set(entry.uid, {
-        entry,
-        history: [{ at, state: entry.state }],
-        json,
-      })
-      return
+    if (stored) {
+      stored.entry = entry
+      // a requested snapshot repeats unchanged state
+      if (json === stored.json) return
+      stored.json = json
     }
-    stored.entry = entry
-    // a requested snapshot repeats unchanged state
-    if (json === stored.json) return
-    stored.json = json
-    stored.history.push({ at, state: entry.state })
-    if (stored.history.length > historySize)
-      stored.history.shift()
+    const history = stored?.history ?? []
+    history.push({ at, state: entry.state })
+    history.splice(0, history.length - historySize)
+    if (!stored)
+      entries.set(entry.uid, { entry, history, json })
   }
 
   const applySnapshot = (
