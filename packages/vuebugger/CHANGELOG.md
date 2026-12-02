@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.4-beta.2] - 2026-12-02
+
+### vuebugger
+- The agent endpoint now answers as soon as every tab has replied, and marks tabs that didn't reply in time with `fresh: false`. `?history=<n>` and `?since=<ms>` return each entry's recent changes, recorded at most every 100ms, or on every change with `debug(name, state, { history: 'every-change' })`. The endpoint also works when the page's HTML isn't served by Vite.
+
+### Commits
+- feat(vuebugger): add history tracking and refresh logic
+
 ## [0.4.4-beta.1] - 2026-12-02
 
 ### Commits
