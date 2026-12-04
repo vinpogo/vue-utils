@@ -196,8 +196,8 @@ catalogs:
       specifier: ^26.6.11
       version: 26.6.11
     '@vingy/nimver':
-      specifier: ^5.3.1
-      version: 5.3.1
+      specifier: ^5.6.0
+      version: 5.6.0
     '@vitejs/plugin-vue':
       specifier: ^6.0.11
       version: 6.0.11
@@ -256,7 +256,7 @@ importers:
         version: 26.6.11
       '@vingy/nimver':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 5.6.0
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 6.0.11(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))
@@ -1127,8 +1127,8 @@ packages:
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
-  '@vingy/nimver@5.3.1':
-    resolution: {integrity: sha512-FvJYMHAjt+cueHgLHLDGo/0H4Kx8jY3lkq+ceFHja8UUZ/dWwOtQiAXnBhTtkV79cK9NCsPDYb1F6Zkn28YCNw==}
+  '@vingy/nimver@5.6.0':
+    resolution: {integrity: sha512-Pl2Cm0mDWQ7T5jfv+yK1zHl40g0FiSJBuF0ZxHsuX/gWQgCPQIbuVmvLZfjgRxftj+gEQ6tfG2DvwwqCDTrq0g==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -2727,7 +2727,7 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@vingy/nimver@5.3.1': {}
+  '@vingy/nimver@5.6.0': {}
 
   '@vitejs/plugin-vue@6.0.11(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))(vue@3.5.46(typescript@6.0.3))':
     dependencies:
