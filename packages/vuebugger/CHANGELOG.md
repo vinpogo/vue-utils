@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.4.5] - 2026-12-04
+
+### Commits
+- perf(vuebugger): send lightweight timeline payload
+- fix(vuebugger): point devtools logo to vue-utils repo
+- docs(vuebugger): document module-level debug() replacement
+- fix: widen vue peer range to ^3.5.0
+- chore: ignore vitest attachments directory
+- build: mark root package private
+- build: drop stale packageManager from packages
+- build: remove unused vue tooling from vuebugger and shared
+- build: scope node types out of library code
+- refactor: use type-only imports consistently
+- conf: enable suspicious and perf oxlint categories
+- ci: add github-actions to dependabot
+- chore: add oxfmt-fix just recipe
+- ci: run checks on push to main
+- ci: gate publish on lint, typecheck and tests
+- docs(vuebugger): fix README inaccuracies
+- chore: bump nimver
+
 ## [0.4.4] - 2026-12-02
 
 ### vuebugger
