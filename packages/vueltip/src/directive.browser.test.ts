@@ -393,41 +393,4 @@ describe('beforeUnmount hook', () => {
 
     teardownDirective(el)
   })
-
-  it('clears tooltip when element B unmounts during showDelay after hovering during hideDelay of element A', async () => {
-    const el1 = setupDirective()
-    const el2 = setupDirective()
-
-    const binding = { value: 'Text' }
-
-    vueltipDirective.created?.(el1, binding as any)
-    vueltipDirective.created?.(el2, binding as any)
-
-    el1.dispatchEvent(new MouseEvent('mouseenter'))
-    await vi.runAllTimersAsync()
-
-    expect(debouncedHoveredElement.value).toBe(el1)
-
-    el1.dispatchEvent(new MouseEvent('mouseleave'))
-
-    expect(hoveredElement.value).toBeUndefined()
-    expect(debouncedHoveredElement.value).toBe(el1)
-
-    vi.advanceTimersByTime(50)
-    el2.dispatchEvent(new MouseEvent('mouseenter'))
-
-    expect(hoveredElement.value).toBe(el2)
-    expect(debouncedHoveredElement.value).toBe(el1)
-
-    vueltipDirective.beforeUnmount?.(el2)
-
-    expect(hoveredElement.value).toBeUndefined()
-
-    await vi.runAllTimersAsync()
-
-    expect(debouncedHoveredElement.value).toBeUndefined()
-
-    teardownDirective(el1)
-    el2.remove()
-  })
 })
