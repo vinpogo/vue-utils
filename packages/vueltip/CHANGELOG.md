@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.4.1] - 2026-12-15
+
+### Commits
+- fix(vueltip): handle null element in beforeUnmount hook
+
 ## [2.4.0] - 2026-12-04
 
 ### Commits
