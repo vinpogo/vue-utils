@@ -85,7 +85,10 @@ export const vueltipDirective = {
     el.addEventListener('mouseleave', onMouseout)
     el.addEventListener('blur', onMouseout)
   },
-  beforeUnmount: (el) => {
+  // Vue passes `null` when it unmounts an element it never finished mounting, e.g. after a patch that threw
+  beforeUnmount: (el: HTMLElement | null) => {
+    if (!el) return
+
     ensureKey(el, (key) => deleteContent(key))
 
     forceClearHoveredElement(el)

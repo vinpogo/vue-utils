@@ -310,6 +310,12 @@ describe('updated hook', () => {
 })
 
 describe('beforeUnmount hook', () => {
+  it('ignores an element Vue never finished mounting', () => {
+    expect(() =>
+      vueltipDirective.beforeUnmount?.(null as any),
+    ).not.toThrow()
+  })
+
   it('deletes content', () => {
     const el = setupDirective()
     const binding = { value: 'Text' }
