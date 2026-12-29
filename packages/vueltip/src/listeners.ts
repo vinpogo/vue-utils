@@ -24,7 +24,7 @@ const ensureEventTarget =
     fn(target)
   }
 
-export const onMouseover = ensureEventTarget((target) =>
+const show = (target: HTMLElement) =>
   ensureKey(target, (key) => {
     const content = getContent(key)
     if (!content) {
@@ -47,8 +47,21 @@ export const onMouseover = ensureEventTarget((target) =>
     tooltipKey.value = key
     hoveredElement.value = target
     tooltipPlacement.value = placement
-  }),
-)
+  })
+
+export const onMouseover = ensureEventTarget(show)
+
+// Touch and pen taps: browsers only synthesize mouse events for some
+// elements (iOS skips non-clickable ones), so a tap is handled directly.
+export const onPointerup = (event: PointerEvent) => {
+  if (event.pointerType === 'mouse') return
+  // pointerup bubbles, so the target may be a child of the trigger.
+  const { currentTarget } = event
+  if (!currentTarget || !isHtmlElement(currentTarget)) {
+    return
+  }
+  show(currentTarget)
+}
 
 export const onMouseout = ensureEventTarget((target) => {
   if (target !== hoveredElement.value) {

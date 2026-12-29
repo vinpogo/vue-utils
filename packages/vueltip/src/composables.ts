@@ -62,12 +62,39 @@ export const useVueltip = ({
       const onLeave = () =>
         (hoveredElement.value = undefined)
 
+      // A tap never leaves the trigger the way a mouse does, so touch and
+      // pen dismiss by tapping anywhere outside the trigger and the tooltip.
+      const onOutsidePointerdown = (
+        event: PointerEvent,
+      ) => {
+        if (event.pointerType === 'mouse') return
+        const { target } = event
+        if (!(target instanceof Node)) return
+        if (
+          el.contains(target) ||
+          debouncedHoveredElement.value?.contains(target)
+        )
+          return
+        hoveredElement.value = undefined
+      }
+
       el.addEventListener('mouseenter', onEnter)
       el.addEventListener('mouseleave', onLeave)
+      // Capture, so a handler that stops propagation cannot keep it open.
+      document.addEventListener(
+        'pointerdown',
+        onOutsidePointerdown,
+        true,
+      )
 
       onCleanup(() => {
         el.removeEventListener('mouseenter', onEnter)
         el.removeEventListener('mouseleave', onLeave)
+        document.removeEventListener(
+          'pointerdown',
+          onOutsidePointerdown,
+          true,
+        )
       })
     },
     { flush: 'post' },

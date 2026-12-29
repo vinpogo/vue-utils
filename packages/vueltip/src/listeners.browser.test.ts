@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { onMouseout, onMouseover } from './listeners'
+import {
+  onMouseout,
+  onMouseover,
+  onPointerup,
+} from './listeners'
 import { setOptions } from './options'
 import {
   hoveredElement,
@@ -90,6 +94,83 @@ describe('onMouseover', () => {
     expect(() => onMouseover(event as any)).not.toThrow()
 
     teardownListeners(el)
+  })
+})
+
+describe('onPointerup', () => {
+  const setupTrigger = () => {
+    const el = setupListeners()
+    el.setAttribute('tooltip-key', 'tap-key')
+    el.setAttribute('tooltip-placement', 'bottom')
+    setContent('tap-key', { text: 'Tooltip text' })
+    el.addEventListener('pointerup', onPointerup)
+    return el
+  }
+
+  const teardownTrigger = (el: HTMLElement) => {
+    el.removeEventListener('pointerup', onPointerup)
+    teardownListeners(el)
+  }
+
+  const pointerup = (pointerType: string) =>
+    new PointerEvent('pointerup', {
+      pointerType,
+      bubbles: true,
+    })
+
+  it('shows the tooltip on a touch tap', () => {
+    const el = setupTrigger()
+
+    el.dispatchEvent(pointerup('touch'))
+
+    expect(tooltipKey.value).toBe('tap-key')
+    expect(hoveredElement.value).toBe(el)
+    expect(tooltipPlacement.value).toBe('bottom')
+
+    teardownTrigger(el)
+  })
+
+  it('shows the tooltip on a pen tap', () => {
+    const el = setupTrigger()
+
+    el.dispatchEvent(pointerup('pen'))
+
+    expect(hoveredElement.value).toBe(el)
+
+    teardownTrigger(el)
+  })
+
+  it('uses the trigger when a child was tapped', () => {
+    const el = setupTrigger()
+    const child = document.createElement('span')
+    el.appendChild(child)
+
+    child.dispatchEvent(pointerup('touch'))
+
+    expect(hoveredElement.value).toBe(el)
+
+    teardownTrigger(el)
+  })
+
+  it('ignores the mouse, which shows on hover', () => {
+    const el = setupTrigger()
+
+    el.dispatchEvent(pointerup('mouse'))
+
+    expect(hoveredElement.value).toBeUndefined()
+
+    teardownTrigger(el)
+  })
+
+  it('does not show when the element already contains the text', () => {
+    const el = setupTrigger()
+    el.textContent = 'Tooltip text'
+
+    el.dispatchEvent(pointerup('touch'))
+
+    expect(hoveredElement.value).toBeUndefined()
+
+    teardownTrigger(el)
   })
 })
 

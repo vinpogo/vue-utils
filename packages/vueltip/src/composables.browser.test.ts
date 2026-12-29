@@ -168,6 +168,104 @@ describe('useVueltip listener lifecycle', () => {
   })
 })
 
+describe('useVueltip outside tap', () => {
+  const pointerdown = (pointerType: string) =>
+    new PointerEvent('pointerdown', {
+      pointerType,
+      bubbles: true,
+    })
+
+  const showFor = async () => {
+    const { container, unmount } = mountTooltip(TooltipVIf)
+    const refEl = document.createElement('div')
+    const outside = document.createElement('div')
+    document.body.append(refEl, outside)
+    hoveredElement.value = refEl
+    debouncedHoveredElement.value = refEl
+    await nextTick()
+
+    return {
+      refEl,
+      outside,
+      tooltipEl: container.firstElementChild as HTMLElement,
+      teardown: () => {
+        hoveredElement.value = undefined
+        debouncedHoveredElement.value = undefined
+        unmount()
+        refEl.remove()
+        outside.remove()
+      },
+    }
+  }
+
+  it('hides on a touch tap outside the trigger and the tooltip', async () => {
+    const { outside, teardown } = await showFor()
+
+    outside.dispatchEvent(pointerdown('touch'))
+
+    expect(hoveredElement.value).toBeUndefined()
+
+    teardown()
+  })
+
+  it('hides even when the tapped element stops propagation', async () => {
+    const { outside, teardown } = await showFor()
+    const stop = (event: Event) => event.stopPropagation()
+    outside.addEventListener('pointerdown', stop)
+
+    outside.dispatchEvent(pointerdown('touch'))
+
+    expect(hoveredElement.value).toBeUndefined()
+
+    outside.removeEventListener('pointerdown', stop)
+    teardown()
+  })
+
+  it('stays open on a tap inside the trigger', async () => {
+    const { refEl, teardown } = await showFor()
+    const child = document.createElement('span')
+    refEl.appendChild(child)
+
+    child.dispatchEvent(pointerdown('touch'))
+
+    expect(hoveredElement.value).toBe(refEl)
+
+    teardown()
+  })
+
+  it('stays open on a tap inside the tooltip', async () => {
+    const { refEl, tooltipEl, teardown } = await showFor()
+
+    tooltipEl.dispatchEvent(pointerdown('touch'))
+
+    expect(hoveredElement.value).toBe(refEl)
+
+    teardown()
+  })
+
+  it('ignores the mouse, which hides on leave', async () => {
+    const { refEl, outside, teardown } = await showFor()
+
+    outside.dispatchEvent(pointerdown('mouse'))
+
+    expect(hoveredElement.value).toBe(refEl)
+
+    teardown()
+  })
+
+  it('stops listening once the tooltip is hidden', async () => {
+    const { refEl, outside, teardown } = await showFor()
+
+    debouncedHoveredElement.value = undefined
+    await nextTick()
+    outside.dispatchEvent(pointerdown('touch'))
+
+    expect(hoveredElement.value).toBe(refEl)
+
+    teardown()
+  })
+})
+
 describe('useVueltip aria-describedby', () => {
   it('links the reference to the tooltip while shown', async () => {
     debouncedHoveredElement.value = undefined

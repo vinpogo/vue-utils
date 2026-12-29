@@ -1,7 +1,11 @@
 import type { Placement } from '@floating-ui/vue'
 import type { DirectiveBinding } from 'vue'
 
-import { onMouseout, onMouseover } from './listeners'
+import {
+  onMouseout,
+  onMouseover,
+  onPointerup,
+} from './listeners'
 import { getOption } from './options'
 import {
   deleteContent,
@@ -84,6 +88,7 @@ export const vueltipDirective = {
     el.addEventListener('focus', onMouseover)
     el.addEventListener('mouseleave', onMouseout)
     el.addEventListener('blur', onMouseout)
+    el.addEventListener('pointerup', onPointerup)
   },
   // Vue passes `null` when it unmounts an element it never finished mounting, e.g. after a patch that threw
   beforeUnmount: (el: HTMLElement | null) => {
@@ -97,5 +102,6 @@ export const vueltipDirective = {
     el.removeEventListener('focus', onMouseover)
     el.removeEventListener('mouseleave', onMouseout)
     el.removeEventListener('blur', onMouseout)
+    el.removeEventListener('pointerup', onPointerup)
   },
 } satisfies TooltipDirective

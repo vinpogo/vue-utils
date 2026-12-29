@@ -204,6 +204,10 @@ describe('created hook', () => {
       'blur',
       expect.any(Function),
     )
+    expect(addEventListenerSpy).toHaveBeenCalledWith(
+      'pointerup',
+      expect.any(Function),
+    )
 
     addEventListenerSpy.mockRestore()
     teardownDirective(el)
@@ -351,6 +355,10 @@ describe('beforeUnmount hook', () => {
     )
     expect(removeEventListenerSpy).toHaveBeenCalledWith(
       'blur',
+      expect.any(Function),
+    )
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'pointerup',
       expect.any(Function),
     )
 
