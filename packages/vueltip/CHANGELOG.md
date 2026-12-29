@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.5.0] - 2026-12-29
+
+### vueltip
+- Tooltips now open when the trigger is tapped on touch and pen devices, and close on a tap outside the trigger and the tooltip.
+
+### Commits
+- feat(vueltip): show tooltip on tap and hide on outside tap
+
 ## [2.4.1] - 2026-12-15
 
 ### Commits
